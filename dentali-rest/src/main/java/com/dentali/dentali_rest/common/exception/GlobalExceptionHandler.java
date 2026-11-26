@@ -88,6 +88,13 @@ public class GlobalExceptionHandler {
         return problema;
     }
 
+    @ExceptionHandler(ArchivoInvalidoException.class)
+    public ProblemDetail manejarArchivoInvalido(ArchivoInvalidoException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(ex.getEstado(), ex.getMessage());
+        problema.setTitle("Archivo no válido");
+        return problema;
+    }
+
     /**
      * Errores lanzados por triggers de PostgreSQL (RAISE EXCEPTION … ERRCODE
      * 'P0001'):
