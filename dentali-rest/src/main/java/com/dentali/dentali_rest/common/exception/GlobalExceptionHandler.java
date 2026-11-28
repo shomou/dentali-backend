@@ -10,11 +10,13 @@ import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -111,6 +113,24 @@ public class GlobalExceptionHandler {
         }
         throw ex; // cualquier otro error de BD no es nuestro caso: que siga su camino
     }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ProblemDetail manejarParteFaltante (MissingServletRequestPartException ex){
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Falta la parte '" 
+                    + ex.getRequestPartName() + "' en la petición multipart");
+        problema.setTitle("Petición incompleta");
+        return problema;
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+public ProblemDetail manejarTipoNoSoportado(HttpMediaTypeNotSupportedException ex) {
+    ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+            "Tipo de contenido no soportado: " + ex.getContentType()
+            + ". Si envías un estudio, la parte 'datos' debe ir como application/json");
+    problema.setTitle("Tipo de contenido no soportado");
+    return problema;
+}
+
 
     /** Recorre los "Caused by" hasta encontrar la SQLException original. */
     private SQLException buscarSqlException(Throwable ex) {
