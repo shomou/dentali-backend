@@ -138,7 +138,7 @@ public class FileStorageService {
         if(archivo.getSize() > politica.tamanoMaximo()){
             throw new ArchivoInvalidoException("El archivo excede el máximo de "
                     + politica.tamanoMaximoMb() + " MB para " + politica.nombre() + ".",
-                    HttpStatus.PAYLOAD_TOO_LARGE);
+                    HttpStatus.CONTENT_TOO_LARGE);
         }
         if(!politica.permite(archivo.getContentType())){
             throw new ArchivoInvalidoException("Formato no permitido para " + politica.nombre()
