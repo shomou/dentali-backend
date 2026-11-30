@@ -53,6 +53,7 @@ public class SeguridadConfig {
                 .requestMatchers("/error").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                .requestMatchers("/api/usuarios/**").hasRole("ADMIN")                
                 .anyRequest().authenticated()                      // todo lo demás: sesión obligatoria
             )
             .csrf(csrf -> csrf.spa())                              // cookie XSRF-TOKEN + header X-XSRF-TOKEN
