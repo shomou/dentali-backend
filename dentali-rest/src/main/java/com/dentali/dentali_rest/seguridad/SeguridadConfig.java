@@ -50,10 +50,31 @@ public class SeguridadConfig {
             throws Exception {
         http
             .authorizeHttpRequests(reglas -> reglas
+                // ------ Públicas ----------
                 .requestMatchers("/error").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                .requestMatchers("/api/usuarios/**").hasRole("ADMIN")                
+                .requestMatchers(HttpMethod.GET,"/api/auth/csrf").permitAll()
+                .requestMatchers(HttpMethod.POST,"/api/auth/login").permitAll()
+
+                // ------ Sólo Admin ----------
+                .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST,"/api/doctores/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT,"/api/doctores/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH,"/api/doctores/**").hasRole("ADMIN")
+                
+                // ------ Sólo Doctor ----------
+                .requestMatchers("/api/pacientes/*/historia-clinica/**").hasRole("DOCTOR")
+                .requestMatchers("/api/pacientes/*/consultas/**").hasRole("DOCTOR")
+                .requestMatchers("/api/pacientes/*/estudios/**").hasRole("DOCTOR")
+                .requestMatchers("/api/consultas/**").hasRole("DOCTOR")
+                .requestMatchers("/api/estudios/**").hasRole("DOCTOR")
+
+
+                 // ---------- Administrativo: cualquier rol del personal ----------
+                .requestMatchers("/api/pacientes/**").hasAnyRole("RECEPCION", "DOCTOR", "ADMIN")
+                .requestMatchers("/api/doctores/**").hasAnyRole("RECEPCION", "DOCTOR", "ADMIN")
+                .requestMatchers("/api/catalogos/**").authenticated()
+
+                // ---------- Todo lo demás: sesión obligatoria ----------     
                 .anyRequest().authenticated()                      // todo lo demás: sesión obligatoria
             )
             .csrf(csrf -> csrf.spa())                              // cookie XSRF-TOKEN + header X-XSRF-TOKEN
