@@ -27,8 +27,6 @@ import com.dentali.dentali_rest.catalogos.ParentescoRepository;
 import com.dentali.dentali_rest.common.exception.RecursoNoEncontradoException;
 import com.dentali.dentali_rest.common.exception.ReglaNegocioException;
 import com.dentali.dentali_rest.doctores.Doctor;
-import com.dentali.dentali_rest.doctores.DoctorRepository;
-import com.dentali.dentali_rest.doctores.EstadoDoctor;
 import com.dentali.dentali_rest.historiaclinica.dto.HeredofamiliarRequestDTO;
 import com.dentali.dentali_rest.historiaclinica.dto.HistoriaClinicaRequestDTO;
 import com.dentali.dentali_rest.historiaclinica.dto.HistoriaClinicaResponseDTO;
@@ -37,6 +35,7 @@ import com.dentali.dentali_rest.pacientes.EstadoPaciente;
 import com.dentali.dentali_rest.pacientes.Paciente;
 import com.dentali.dentali_rest.pacientes.PacienteRepository;
 import com.dentali.dentali_rest.pacientes.Sexo;
+import com.dentali.dentali_rest.seguridad.UsuarioActual;
 
 import lombok.RequiredArgsConstructor;
 
@@ -49,10 +48,12 @@ public class HistoriaClinicaService {
     private static final Short HALLAZGO_ATM_SANA = 1;
     private static final Short ESTADO_PERIODONTAL_SANO = 1;
 
+    // serviciode usuario actual, para obtener el doctor que está haciendo la operación. Por ahora lo pasamos en el DTO.
+    private final UsuarioActual usuarioActual;
+
     // --- Dependencias (inyectadas por constructor gracias a @RequiredArgsConstructor)  -------
     private final HistoriaClinicaRepository historiaClinicaRepository;
-    private final PacienteRepository pacienteRepository;
-    private final DoctorRepository doctorRepository;
+    private final PacienteRepository pacienteRepository;    
     private final HallazgoAtmRepository hallazgoAtmRepository;
     private final EnfermedadRepository enfermedadRepository;
     private final EstadoPeriodontalRepository estadoPeriodontalRepository;
@@ -81,7 +82,7 @@ public class HistoriaClinicaService {
                 "El paciente con id " + pacienteId + " ya tiene historia clínica");
         }
 
-        Doctor doctor = buscarDoctorActivo(dto.doctorAperturaId());
+        Doctor doctor = usuarioActual.doctorActivo(); 
 
         validarSexo(paciente, dto);
 
@@ -125,17 +126,7 @@ public class HistoriaClinicaService {
         return paciente;
     }
 
-    private Doctor buscarDoctorActivo(Long id){
-        Doctor doctor = doctorRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Doctor", id));
-        
-        if(doctor.getEstado() != EstadoDoctor.ACTIVO){
-            throw new ReglaNegocioException("El doctor con id "+ id + " está desactivado");
-        }
-
-        return doctor;
-    }
-
+    
     private void validarSexo(Paciente paciente, HistoriaClinicaRequestDTO dto){
         if(paciente.getSexo() == Sexo.H
                 && (Boolean.TRUE.equals(dto.embarazada()) || Boolean.TRUE.equals(dto.lactando()))){

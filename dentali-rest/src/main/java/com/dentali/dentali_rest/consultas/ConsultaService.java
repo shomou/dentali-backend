@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,10 +17,11 @@ import com.dentali.dentali_rest.consultas.dto.NotaAclaratoriaRequestDTO;
 import com.dentali.dentali_rest.consultas.dto.NotaAclaratoriaResponseDTO;
 import com.dentali.dentali_rest.consultas.mapper.ConsultaMapper;
 import com.dentali.dentali_rest.doctores.Doctor;
-import com.dentali.dentali_rest.doctores.DoctorRepository;
-import com.dentali.dentali_rest.doctores.EstadoDoctor;
+
+
 import com.dentali.dentali_rest.historiaclinica.HistoriaClinica;
 import com.dentali.dentali_rest.historiaclinica.HistoriaClinicaRepository;
+import com.dentali.dentali_rest.seguridad.UsuarioActual;
 
 import lombok.RequiredArgsConstructor;
 
@@ -30,9 +32,9 @@ public class ConsultaService {
 
     private final ConsultaRepository consultaRepository;
     private final HistoriaClinicaRepository historiaClinicaRepository;
-    private final DoctorRepository doctorRepository;
     private final ConsultaMapper consultaMapper;
     private final NotaAclaratoriaRepository notaAclaratoriaRepository;
+    private final UsuarioActual usuarioActual;
 
     // --------- Consultas ---------
     public Page<ConsultaResponseDTO> listar(Long pacienteId, Pageable pageable){
@@ -58,7 +60,7 @@ public class ConsultaService {
     @Transactional
     public ConsultaResponseDTO crear(Long pacienteId, ConsultaRequestDTO dto){
         HistoriaClinica historia =  buscarHisptoria(pacienteId);
-        Doctor doctor = buscarDoctorActivo(dto.doctorId());
+        Doctor doctor = usuarioActual.doctorActivo(); 
 
         Consulta consulta = consultaMapper.toEntity(dto);
         consulta.setHistoriaClinica(historia);
@@ -74,11 +76,11 @@ public class ConsultaService {
     public ConsultaResponseDTO actualizar(Long consultaId, ConsultaRequestDTO dto){
         Consulta consulta = buscarConsulta(consultaId);
         verificarBorrador(consulta);
-        Doctor doctor = buscarDoctorActivo(dto.doctorId());
+        verificarAutor(consulta, usuarioActual.doctorActivo());  
 
         OffsetDateTime fechaAnterior = consulta.getFechaAtencion(); 
         consultaMapper.actualizarEntidad(dto, consulta);
-        consulta.setDoctor(doctor);
+        
 
         if(consulta.getFechaAtencion() == null){
             consulta.setFechaAtencion(fechaAnterior);
@@ -94,12 +96,14 @@ public class ConsultaService {
     public void eliminar(Long consultaId){
         Consulta consulta = buscarConsulta(consultaId);
         verificarBorrador(consulta);
+        verificarAutor(consulta, usuarioActual.doctorActivo());
         consultaRepository.delete(consulta);
     }
 
     @Transactional
     public ConsultaResponseDTO firmar(Long consultaId){
         Consulta consulta = buscarConsulta(consultaId);
+        verificarAutor(consulta, usuarioActual.doctorActivo());
         consulta.firmar();
         consultaRepository.flush(); // Asegura que los cambios se guarden antes de mapear a DTO
         return consultaMapper.toResponse(consulta);
@@ -112,7 +116,7 @@ public class ConsultaService {
             throw new ReglaNegocioException(
                     "La consulta con id " + consultaId + " es un borrador: edítala directamente en lugar de agregar una nota aclaratoria");
         }
-        Doctor doctor = buscarDoctorActivo(dto.doctorId());
+        Doctor doctor = usuarioActual.doctorActivo(); 
 
         NotaAclaratoria nota = new NotaAclaratoria(consulta, doctor, dto.texto().strip());
         return consultaMapper.toResponse(notaAclaratoriaRepository.save(nota));
@@ -130,21 +134,19 @@ public class ConsultaService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Consulta", id));
     }
 
-    private Doctor buscarDoctorActivo(Long id){
-        Doctor doctor = doctorRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Doctor",id));
-        
-        if( doctor.getEstado() != EstadoDoctor.ACTIVO){
-            throw new ReglaNegocioException("El doctor con id " + id + " no está activo");
-        }
-        return doctor;
-    }
-
     /** Capa de servicio del candado: mensaje claro antes de que llegue al trigger. */
     private void verificarBorrador(Consulta consulta) {
         if (consulta.estaFirmada()) {
             throw new ReglaNegocioException(
                     "La consulta con id " + consulta.getId() + " está firmada y no puede modificarse ni eliminarse");
+        }
+    }
+
+    /** Solo quien registró la consulta puede modificarla, eliminarla o firmarla (NOM-004). */
+    private void verificarAutor(Consulta consulta, Doctor doctor) {
+        if (!consulta.getDoctor().getId().equals(doctor.getId())) {
+            throw new AccessDeniedException(
+                    "Solo el doctor que registró la consulta puede modificarla, eliminarla o firmarla");
         }
     }
 

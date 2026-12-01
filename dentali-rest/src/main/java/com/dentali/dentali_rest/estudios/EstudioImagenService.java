@@ -17,14 +17,13 @@ import com.dentali.dentali_rest.common.storage.PoliticaArchivo;
 import com.dentali.dentali_rest.consultas.Consulta;
 import com.dentali.dentali_rest.consultas.ConsultaRepository;
 import com.dentali.dentali_rest.doctores.Doctor;
-import com.dentali.dentali_rest.doctores.DoctorRepository;
-import com.dentali.dentali_rest.doctores.EstadoDoctor;
 import com.dentali.dentali_rest.estudios.dto.EstudioImagenRequestDTO;
 import com.dentali.dentali_rest.estudios.dto.EstudioImagenResponseDTO;
 import com.dentali.dentali_rest.estudios.dto.EstudioImagenTextosDTO;
 import com.dentali.dentali_rest.estudios.mapper.EstudioImagenMapper;
 import com.dentali.dentali_rest.historiaclinica.HistoriaClinica;
 import com.dentali.dentali_rest.historiaclinica.HistoriaClinicaRepository;
+import com.dentali.dentali_rest.seguridad.UsuarioActual;
 
 import lombok.RequiredArgsConstructor;
 
@@ -36,7 +35,7 @@ public class EstudioImagenService {
 
     private final EstudioImagenRepository estudioImagenRepository;
     private final HistoriaClinicaRepository historiaClinicaRepository;
-    private final DoctorRepository doctorRepository;
+    private final UsuarioActual usuarioActual;
     private final TipoEstudioImagenRepository tipoEstudioImagenRepository;
     private final ConsultaRepository consultaRepository;
     private final FileStorageService fileStorageService;
@@ -73,7 +72,7 @@ public class EstudioImagenService {
     public EstudioImagenResponseDTO crear(Long pacienteId, EstudioImagenRequestDTO dto, MultipartFile archivo){
         // 1-4. Validar todo ANTES de tocar el disco
         HistoriaClinica historia = buscarHistoria(pacienteId);
-        Doctor doctor = buscarDoctorArchivo(dto.doctorId());
+        Doctor doctor = usuarioActual.doctorActivo();
         TipoEstudioImagen tipo = tipoEstudioImagenRepository.findById(dto.tipoEstudioId())
                         .orElseThrow(() -> new RecursoNoEncontradoException("Tipo de estudio de imagen", dto.tipoEstudioId()));
         Consulta consulta = buscarConsultaDelExpediente(dto.consultaId(), historia);
@@ -96,6 +95,7 @@ public class EstudioImagenService {
 
     @Transactional 
     public EstudioImagenResponseDTO actualizarTextos(Long estudioId, EstudioImagenTextosDTO dto){
+        usuarioActual.doctorActivo(); 
         EstudioImagen estudio = buscarEstudio(estudioId);
         estudio.setDescripcion(limpiar(dto.descripcion()));
         estudio.setInterpretacion(limpiar(dto.interpretacion()));
@@ -115,15 +115,6 @@ public class EstudioImagenService {
                 .orElseThrow(()-> new RecursoNoEncontradoException("Estudio de imagen", id));
     }
 
-    private Doctor buscarDoctorArchivo(Long id){
-        Doctor doctor = doctorRepository.findById(id)
-                .orElseThrow(()-> new RecursoNoEncontradoException("Doctor", id));
-        if(doctor.getEstado() != EstadoDoctor.ACTIVO){
-            throw new ReglaNegocioException("El doctor con id " + id + " está desactivado.");
-        }
-        return doctor;
-    }
-
     /** La regla que la FK no puede ver: La consulta debe ser del MISMO expediente. */
     private Consulta buscarConsultaDelExpediente(Long consultaId, HistoriaClinica historia){
 
@@ -139,8 +130,7 @@ public class EstudioImagenService {
         }
         return consulta;
     }
-
-    //** " " -> null; " texto  " → "texto".  */
+    
     private String limpiar(String texto){
         return (texto == null || texto.isBlank()) ? null : texto.strip();
     }

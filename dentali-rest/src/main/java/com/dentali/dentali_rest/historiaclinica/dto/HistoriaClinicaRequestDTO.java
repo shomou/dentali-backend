@@ -10,14 +10,11 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record HistoriaClinicaRequestDTO(
     
-    // Temporal cuando lleguemos a Spring Security, debemos ir por el usuario Autenticado
-    @NotNull (message = "El doctor que abre la historia es obligatorio")
-    Long doctorAperturaId,
+    // Temporal cuando lleguemos a Spring Security, debemos ir por el usuario Autenticado    
     GrupoSanguineo grupoSanguineo,
 
     // ------- Antecedentes personales patológicos ----------
