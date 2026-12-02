@@ -2,6 +2,8 @@ package com.dentali.dentali_rest.pacientes.mapper;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.mapstruct.InheritConfiguration;
 import org.mapstruct.Mapper;
@@ -14,6 +16,7 @@ import org.mapstruct.ReportingPolicy;
 import com.dentali.dentali_rest.pacientes.Paciente;
 import com.dentali.dentali_rest.pacientes.dto.PacienteRequestDTO;
 import com.dentali.dentali_rest.pacientes.dto.PacienteResponseDTO;
+import com.dentali.dentali_rest.pacientes.dto.PacienteResumenDTO;
 
 @Mapper (
     componentModel = MappingConstants.ComponentModel.SPRING,
@@ -38,6 +41,9 @@ public interface PacienteMapper {
     @Mapping(target = "fotoUrl",
              expression = "java(paciente.getFotoRuta() != null ? \"/api/pacientes/\" + paciente.getId() + \"/foto\" : null)")
     PacienteResponseDTO toResponse(Paciente paciente);
+    
+    @Mapping(target = "nombreCompleto", source = "paciente", qualifiedByName = "nombrePaciente")
+    PacienteResumenDTO toResumen(Paciente paciente);
 
     @Named("calcularEdad")
     default Integer calcularEdad(LocalDate fechaNacimiento) {
@@ -47,4 +53,15 @@ public interface PacienteMapper {
         return Period.between(fechaNacimiento, LocalDate.now()).getYears();
     }
 
+    @Named("nombrePaciente")
+    default String nombrePaciente(Paciente p) {
+        return unirNombre(p.getNombre(), p.getPrimerApellido(), p.getSegundoApellido());
+    }
+
+
+    private static String unirNombre(String... partes) {
+    return Stream.of(partes)
+            .filter(s -> s != null && !s.isBlank())
+            .collect(Collectors.joining(" "));
+    }
 }

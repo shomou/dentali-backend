@@ -25,6 +25,8 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import com.dentali.dentali_rest.common.dto.PaginaResponseDTO;
 import com.dentali.dentali_rest.pacientes.dto.PacienteRequestDTO;
 import com.dentali.dentali_rest.pacientes.dto.PacienteResponseDTO;
+import com.dentali.dentali_rest.pacientes.dto.PacienteResumenDTO;
+
 import org.springframework.core.io.Resource;
 
 import jakarta.validation.Valid;
@@ -38,7 +40,7 @@ public class PacienteController {
     private final PacienteService pacienteService;
 
     @GetMapping 
-    public PaginaResponseDTO<PacienteResponseDTO> buscar(
+    public PaginaResponseDTO<PacienteResumenDTO> buscar(
         @RequestParam (required = false) String texto,
         @PageableDefault (size = 20, sort = {"primerApellido", "segundoApellido", "nombre"},
                             direction = Sort.Direction.ASC) Pageable pageable

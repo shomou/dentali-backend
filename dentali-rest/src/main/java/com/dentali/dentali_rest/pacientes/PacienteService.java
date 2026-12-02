@@ -16,6 +16,7 @@ import com.dentali.dentali_rest.common.exception.ReglaNegocioException;
 import com.dentali.dentali_rest.common.storage.FileStorageService;
 import com.dentali.dentali_rest.pacientes.dto.PacienteRequestDTO;
 import com.dentali.dentali_rest.pacientes.dto.PacienteResponseDTO;
+import com.dentali.dentali_rest.pacientes.dto.PacienteResumenDTO;
 import com.dentali.dentali_rest.pacientes.mapper.PacienteMapper;
 
 import lombok.RequiredArgsConstructor;
@@ -32,12 +33,12 @@ public class PacienteService {
     private final FileStorageService fileStorageService;
 
     // ------------------ Consultas ---------------------
-    public Page<PacienteResponseDTO> buscar(String texto, Pageable pageable) {
+    public Page<PacienteResumenDTO> buscar(String texto, Pageable pageable) {
         Page<Paciente> pagina = (texto == null || texto.isBlank())
                 ? pacienteRepository.findByEstado(EstadoPaciente.ACTIVO, pageable)
                 : pacienteRepository.buscar(EstadoPaciente.ACTIVO, texto.trim(), pageable);
 
-        return pagina.map(pacienteMapper::toResponse);
+        return pagina.map(pacienteMapper::toResumen);
     }
 
     public PacienteResponseDTO obtenerPorId(Long id) {
