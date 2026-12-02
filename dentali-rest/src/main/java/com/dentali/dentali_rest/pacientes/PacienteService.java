@@ -55,6 +55,11 @@ public class PacienteService {
         EntidadFederativa entidad = validarYObtenerEntidad(dto, null);
 
         Paciente paciente = pacienteMapper.toEntity(dto);
+
+        if (!puedeVerDatosSensibles()) {
+            paciente.setReligion(null);
+        }
+
         paciente.setEntidadNacimiento(entidad);
         paciente.setEstadoCivil(buscarEstadoCivil(dto.estadoCivilId()));
         paciente.setDomicilioEntidad(buscarEntidadOpcional(dto.domicilioEntidadId()));
@@ -67,7 +72,14 @@ public class PacienteService {
         Paciente paciente = buscarPaciente(id);
         EntidadFederativa entidad = validarYObtenerEntidad(dto, id);
 
+        String religionPrevia = paciente.getReligion();
+
         pacienteMapper.actualizarEntidad(dto, paciente);
+
+        if(!puedeVerDatosSensibles()){
+            paciente.setReligion(religionPrevia);
+        }
+
         paciente.setEntidadNacimiento(entidad);
         paciente.setEstadoCivil(buscarEstadoCivil(dto.estadoCivilId()));
         paciente.setDomicilioEntidad(buscarEntidadOpcional(dto.domicilioEntidadId()));
@@ -156,9 +168,13 @@ public class PacienteService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Entidad federativa", id));
     }
 
+    private boolean puedeVerDatosSensibles(){
+        return usuarioActual.tieneRol(Rol.DOCTOR);
+    }
+
     /** Completo para DOCTOR; sin datos sensibles para los demás roles (LFPDPPP). */
     private PacienteDetalleDTO aDetalle(Paciente paciente) {
-        return usuarioActual.tieneRol(Rol.DOCTOR)
+        return puedeVerDatosSensibles()
                 ? pacienteMapper.toResponse(paciente)
                 : pacienteMapper.toAdministrativo(paciente);
     }
