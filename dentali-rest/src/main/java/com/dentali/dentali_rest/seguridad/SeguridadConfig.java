@@ -16,6 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
@@ -46,9 +47,11 @@ public class SeguridadConfig {
     @Bean
     public SecurityFilterChain filtroSeguridad(HttpSecurity http,
                                                SecurityContextRepository securityContextRepository,
-                                               @Qualifier ("handlerExceptionResolver") HandlerExceptionResolver resolver)
+                                               @Qualifier ("handlerExceptionResolver") HandlerExceptionResolver resolver,
+                                               UsuarioRepository usuarioRepository)
             throws Exception {
         http
+            .addFilterAfter(new UsuarioVigenteFilter(usuarioRepository), SecurityContextHolderFilter.class)
             .authorizeHttpRequests(reglas -> reglas
                 // ------ Públicas ----------
                 .requestMatchers("/error").permitAll()

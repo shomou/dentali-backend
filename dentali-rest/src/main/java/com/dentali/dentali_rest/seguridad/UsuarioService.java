@@ -12,6 +12,8 @@ import com.dentali.dentali_rest.common.exception.ReglaNegocioException;
 import com.dentali.dentali_rest.doctores.Doctor;
 import com.dentali.dentali_rest.doctores.DoctorRepository;
 import com.dentali.dentali_rest.doctores.EstadoDoctor;
+import com.dentali.dentali_rest.seguridad.dto.CambiarPasswordDTO;
+import com.dentali.dentali_rest.seguridad.dto.RestablecerPasswordDTO;
 import com.dentali.dentali_rest.seguridad.dto.UsuarioRequestDTO;
 import com.dentali.dentali_rest.seguridad.dto.UsuarioResponseDTO;
 
@@ -68,6 +70,27 @@ public class UsuarioService {
             throw new ReglaNegocioException("El usuario con id " + id + " ya está activo");
         }
         usuario.setEstado(EstadoUsuario.ACTIVO);
+    }
+
+    @Transactional 
+    public void cambiarPropia(Long idUsuarioConectado, CambiarPasswordDTO dto){
+        Usuario usuario = buscar(idUsuarioConectado);
+        if(!passwordEncoder.matches(dto.passwordActual(), usuario.getPasswordHash())){
+            throw new ReglaNegocioException("La contraseña actual no coincide");
+        }
+
+        if(passwordEncoder.matches(dto.passwordNueva(), usuario.getPasswordHash())){
+            throw new ReglaNegocioException("La contraseña debe ser distinta de la anterior");
+        }
+
+        usuario.setPasswordHash(passwordEncoder.encode(dto.passwordNueva()));
+    }
+
+    @Transactional 
+    public void restablecer(Long id, RestablecerPasswordDTO dto){
+        Usuario usuario = buscar(id);
+        usuario.setPasswordHash(passwordEncoder.encode(dto.passwordNueva()));
+
     }
 
     // ---------------- Ayudantes -------------------

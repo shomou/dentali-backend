@@ -3,7 +3,7 @@ package com.dentali.dentali_rest.seguridad;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -16,10 +16,12 @@ import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.DeferredCsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.dentali.dentali_rest.seguridad.dto.CambiarPasswordDTO;
 import com.dentali.dentali_rest.seguridad.dto.LoginRequestDTO;
 import com.dentali.dentali_rest.seguridad.dto.UsuarioActualDTO;
 
@@ -36,6 +38,7 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
+    private final UsuarioService usuarioService;
 
     /** Fuerza que el servidor entregue la cookie XSRF-TOKEN (primer paso del frontend). */
     @GetMapping("/csrf")
@@ -77,6 +80,16 @@ public class AuthController {
                         .map(GrantedAuthority::getAuthority)
                         .map(a -> a.replace("ROLE_", ""))
                         .collect(Collectors.toSet()));
+    }
+
+    @PutMapping("/password")
+    public ResponseEntity<Void> cambiarPassword(@AuthenticationPrincipal UsuarioAutenticado usuario, 
+                                @Valid @RequestBody CambiarPasswordDTO dto) {
+        
+        usuarioService.cambiarPropia(usuario.id(), dto);
+
+        return ResponseEntity.noContent().build();
+        
     }
 
 }

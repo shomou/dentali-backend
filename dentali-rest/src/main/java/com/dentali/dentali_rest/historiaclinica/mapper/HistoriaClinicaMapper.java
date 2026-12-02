@@ -1,7 +1,7 @@
 package com.dentali.dentali_rest.historiaclinica.mapper;
 
 import com.dentali.dentali_rest.catalogos.Enfermedad;
-import com.dentali.dentali_rest.doctores.Doctor;
+import com.dentali.dentali_rest.doctores.mapper.NombreDoctor;
 import com.dentali.dentali_rest.historiaclinica.AlertasClinicas;
 import com.dentali.dentali_rest.historiaclinica.HistoriaClinica;
 import com.dentali.dentali_rest.historiaclinica.dto.AntecedentePersonalResponseDTO;
@@ -13,11 +13,14 @@ import org.mapstruct.*;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Mapper (
     componentModel =  MappingConstants.ComponentModel.SPRING,
     unmappedTargetPolicy = ReportingPolicy.ERROR,
-    imports = AlertasClinicas.class
+    imports = AlertasClinicas.class,
+    uses = NombreDoctor.class
 )
 public interface HistoriaClinicaMapper {
 
@@ -40,7 +43,7 @@ public interface HistoriaClinicaMapper {
     @Mapping(target = "pacienteId", source = "paciente.id")
     @Mapping(target = "pacienteNombre", source = "paciente", qualifiedByName = "nombrePaciente")
     @Mapping(target = "doctorAperturaId", source = "doctorApertura.id")
-    @Mapping(target = "doctorAperturaNombre", source = "doctorApertura", qualifiedByName = "nombreDoctor")
+    @Mapping(target = "doctorAperturaNombre", source = "doctorApertura", qualifiedByName = "nombreCompleto")
     @Mapping(target = "alertas", expression = "java(AlertasClinicas.calcular(historia))")
     @Mapping(target = "antecedentesPersonales", qualifiedByName = "antecedentesPersonales")
     HistoriaClinicaResponseDTO toResponse(HistoriaClinica historia);
@@ -55,11 +58,6 @@ public interface HistoriaClinicaMapper {
         return unirNombre(p.getNombre(), p.getPrimerApellido(), p.getSegundoApellido());
     }
 
-    @Named("nombreDoctor")
-    default String nombreDoctor(Doctor d) {
-        return unirNombre(d.getNombre(), d.getPrimerApellido(), d.getSegundoApellido());
-    }
-
     @Named("antecedentesPersonales")
     default List<AntecedentePersonalResponseDTO> antecedentesPersonales(Map<Enfermedad, Boolean> mapa) {
         return mapa.entrySet().stream()
@@ -68,10 +66,10 @@ public interface HistoriaClinicaMapper {
                 .toList();
     }
 
-    private static String unirNombre(String nombre, String primerApellido, String segundoApellido) {
-        return segundoApellido == null
-                ? nombre + " " + primerApellido
-                : nombre + " " + primerApellido + " " + segundoApellido;
+    private static String unirNombre(String... partes) {
+    return Stream.of(partes)
+            .filter(s -> s != null && !s.isBlank())
+            .collect(Collectors.joining(" "));
     }
 
 }

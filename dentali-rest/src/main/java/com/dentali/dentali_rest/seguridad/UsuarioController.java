@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import com.dentali.dentali_rest.seguridad.dto.RestablecerPasswordDTO;
 import com.dentali.dentali_rest.seguridad.dto.UsuarioRequestDTO;
 import com.dentali.dentali_rest.seguridad.dto.UsuarioResponseDTO;
 
@@ -53,6 +54,13 @@ public class UsuarioController {
     @PatchMapping("/{id}/reactivar")
     public ResponseEntity<Void> reactivar(@PathVariable Long id) {
         usuarioService.reactivar(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/password")
+    public ResponseEntity<Void> restablecerPassword(@PathVariable Long id,
+                                                    @Valid @RequestBody RestablecerPasswordDTO dto) {
+        usuarioService.restablecer(id, dto);
         return ResponseEntity.noContent().build();
     }
         

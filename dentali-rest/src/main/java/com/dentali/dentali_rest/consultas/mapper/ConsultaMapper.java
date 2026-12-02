@@ -1,9 +1,7 @@
 package com.dentali.dentali_rest.consultas.mapper;
 
 import java.math.BigDecimal;
-import java.util.Objects;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+
 
 import org.mapstruct.InheritConfiguration;
 import org.mapstruct.Mapper;
@@ -19,9 +17,9 @@ import com.dentali.dentali_rest.consultas.SignosVitales;
 import com.dentali.dentali_rest.consultas.dto.ConsultaRequestDTO;
 import com.dentali.dentali_rest.consultas.dto.ConsultaResponseDTO;
 import com.dentali.dentali_rest.consultas.dto.NotaAclaratoriaResponseDTO;
-import com.dentali.dentali_rest.doctores.Doctor;
+import com.dentali.dentali_rest.doctores.mapper.NombreDoctor;
 
-@Mapper (componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
+@Mapper (componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR, uses = NombreDoctor.class)
 public interface ConsultaMapper {
 
     // ----------- DTO -> Entidad -----------
@@ -48,16 +46,6 @@ public interface ConsultaMapper {
     NotaAclaratoriaResponseDTO toResponse (NotaAclaratoria nota);
 
     // ---------- Ayudantes -----------
-    @Named ("nombreCompleto")
-    default String nombreCompleto(Doctor doctor) {
-        if(doctor == null){
-            return null;
-        }
-        return Stream.of(doctor.getNombre(), doctor.getPrimerApellido(), doctor.getSegundoApellido())
-                .filter(Objects::nonNull)
-                .collect(Collectors.joining(" "));
-    }
-
     @Named("calcularImc")
     default BigDecimal calcularImc(SignosVitales sv) {
         return sv == null ? null : CalculadoraImc.calcular(sv.getPesoKg(), sv.getTallaM());

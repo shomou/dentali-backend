@@ -146,7 +146,7 @@ public class GlobalExceptionHandler {
     public ProblemDetail manejarAccesoDenegado(AccessDeniedException ex) {
         String mensaje = ex.getMessage();
         if (mensaje == null || mensaje.isBlank() || "Access Denied".equals(mensaje)) {
-            mensaje = "No tienes permiso para realizar esta operación";    // el de Spring Security
+            mensaje = "No tienes permiso para realizar esta operación";    // reemplaza el genérico "Access Denied" de Spring Security
         }
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, mensaje);
         problema.setTitle("Acceso denegado");

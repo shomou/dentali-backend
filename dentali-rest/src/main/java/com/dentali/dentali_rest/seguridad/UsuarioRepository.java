@@ -12,4 +12,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long>{
 
     boolean existsByDoctorId(Long doctorId);
 
+    boolean existsByIdAndEstado(Long id, EstadoUsuario estado);
+
 }
