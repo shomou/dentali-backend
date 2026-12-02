@@ -14,10 +14,12 @@ import com.dentali.dentali_rest.catalogos.EstadoCivilRepository;
 import com.dentali.dentali_rest.common.exception.RecursoNoEncontradoException;
 import com.dentali.dentali_rest.common.exception.ReglaNegocioException;
 import com.dentali.dentali_rest.common.storage.FileStorageService;
+import com.dentali.dentali_rest.pacientes.dto.PacienteDetalleDTO;
 import com.dentali.dentali_rest.pacientes.dto.PacienteRequestDTO;
-import com.dentali.dentali_rest.pacientes.dto.PacienteResponseDTO;
 import com.dentali.dentali_rest.pacientes.dto.PacienteResumenDTO;
 import com.dentali.dentali_rest.pacientes.mapper.PacienteMapper;
+import com.dentali.dentali_rest.seguridad.Rol;
+import com.dentali.dentali_rest.seguridad.UsuarioActual;
 
 import lombok.RequiredArgsConstructor;
 
@@ -31,6 +33,7 @@ public class PacienteService {
     private final EstadoCivilRepository estadoCivilRepository;
     private final PacienteMapper pacienteMapper;
     private final FileStorageService fileStorageService;
+    private final UsuarioActual usuarioActual;
 
     // ------------------ Consultas ---------------------
     public Page<PacienteResumenDTO> buscar(String texto, Pageable pageable) {
@@ -41,14 +44,14 @@ public class PacienteService {
         return pagina.map(pacienteMapper::toResumen);
     }
 
-    public PacienteResponseDTO obtenerPorId(Long id) {
-        return pacienteMapper.toResponse(buscarPaciente(id));
+    public PacienteDetalleDTO obtenerPorId(Long id) {
+        return aDetalle(buscarPaciente(id));
     }
 
     // --------------- Escrituras ---------------------
 
     @Transactional
-    public PacienteResponseDTO crear(PacienteRequestDTO dto) {
+    public PacienteDetalleDTO crear(PacienteRequestDTO dto) {
         EntidadFederativa entidad = validarYObtenerEntidad(dto, null);
 
         Paciente paciente = pacienteMapper.toEntity(dto);
@@ -56,11 +59,11 @@ public class PacienteService {
         paciente.setEstadoCivil(buscarEstadoCivil(dto.estadoCivilId()));
         paciente.setDomicilioEntidad(buscarEntidadOpcional(dto.domicilioEntidadId()));
 
-        return pacienteMapper.toResponse(pacienteRepository.save(paciente));
+        return aDetalle(pacienteRepository.save(paciente));
     }
 
     @Transactional
-    public PacienteResponseDTO actualizar(Long id, PacienteRequestDTO dto) {
+    public PacienteDetalleDTO actualizar(Long id, PacienteRequestDTO dto) {
         Paciente paciente = buscarPaciente(id);
         EntidadFederativa entidad = validarYObtenerEntidad(dto, id);
 
@@ -69,7 +72,7 @@ public class PacienteService {
         paciente.setEstadoCivil(buscarEstadoCivil(dto.estadoCivilId()));
         paciente.setDomicilioEntidad(buscarEntidadOpcional(dto.domicilioEntidadId()));
 
-        return pacienteMapper.toResponse(paciente); // dirty checking
+        return aDetalle(paciente); // dirty checking
     }
 
     @Transactional
@@ -87,7 +90,7 @@ public class PacienteService {
     }
 
     @Transactional
-    public PacienteResponseDTO actualizarFoto(Long id, MultipartFile archivo) {
+    public PacienteDetalleDTO actualizarFoto(Long id, MultipartFile archivo) {
         Paciente paciente = buscarPaciente(id);
 
         String rutaAnterior = paciente.getFotoRuta();
@@ -96,7 +99,7 @@ public class PacienteService {
 
         fileStorageService.limpiarAlTerminarTransaccion(rutaAnterior, rutaNueva);
 
-        return pacienteMapper.toResponse(paciente);
+        return aDetalle(paciente);
     }
 
     public Resource obtenerFoto(Long id) {
@@ -151,6 +154,13 @@ public class PacienteService {
         }
         return entidadFederativaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Entidad federativa", id));
+    }
+
+    /** Completo para DOCTOR; sin datos sensibles para los demás roles (LFPDPPP). */
+    private PacienteDetalleDTO aDetalle(Paciente paciente) {
+        return usuarioActual.tieneRol(Rol.DOCTOR)
+                ? pacienteMapper.toResponse(paciente)
+                : pacienteMapper.toAdministrativo(paciente);
     }
 
 }

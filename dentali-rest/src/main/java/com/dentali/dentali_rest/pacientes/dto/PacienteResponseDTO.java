@@ -34,6 +34,6 @@ public record PacienteResponseDTO(
     CatalogoResponseDTO domicilioEntidad,
     String contactoEmergenciaNombre,
     String contactoEmergenciaTelefono
-) {
+) implements PacienteDetalleDTO{
 
 }

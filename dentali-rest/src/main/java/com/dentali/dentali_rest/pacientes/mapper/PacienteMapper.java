@@ -14,6 +14,7 @@ import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
 import com.dentali.dentali_rest.pacientes.Paciente;
+import com.dentali.dentali_rest.pacientes.dto.PacienteAdministrativoDTO;
 import com.dentali.dentali_rest.pacientes.dto.PacienteRequestDTO;
 import com.dentali.dentali_rest.pacientes.dto.PacienteResponseDTO;
 import com.dentali.dentali_rest.pacientes.dto.PacienteResumenDTO;
@@ -44,6 +45,11 @@ public interface PacienteMapper {
     
     @Mapping(target = "nombreCompleto", source = "paciente", qualifiedByName = "nombrePaciente")
     PacienteResumenDTO toResumen(Paciente paciente);
+
+    @Mapping(target = "edad", source = "fechaNacimiento", qualifiedByName = "calcularEdad")
+    @Mapping(target = "fotoUrl",
+             expression = "java(paciente.getFotoRuta() != null ? \"/api/pacientes/\" + paciente.getId() + \"/foto\" : null)")
+    PacienteAdministrativoDTO toAdministrativo(Paciente paciente);
 
     @Named("calcularEdad")
     default Integer calcularEdad(LocalDate fechaNacimiento) {

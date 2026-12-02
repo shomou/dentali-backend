@@ -23,8 +23,8 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 
 import com.dentali.dentali_rest.common.dto.PaginaResponseDTO;
+import com.dentali.dentali_rest.pacientes.dto.PacienteDetalleDTO;
 import com.dentali.dentali_rest.pacientes.dto.PacienteRequestDTO;
-import com.dentali.dentali_rest.pacientes.dto.PacienteResponseDTO;
 import com.dentali.dentali_rest.pacientes.dto.PacienteResumenDTO;
 
 import org.springframework.core.io.Resource;
@@ -49,13 +49,13 @@ public class PacienteController {
     }
 
     @GetMapping ("/{id}")
-    public PacienteResponseDTO obtenerPorId(@PathVariable Long id){
+    public PacienteDetalleDTO obtenerPorId(@PathVariable Long id){
         return pacienteService.obtenerPorId(id);
     }
 
     @PostMapping 
-    public ResponseEntity<PacienteResponseDTO> crear(@Valid @RequestBody PacienteRequestDTO dto){
-        PacienteResponseDTO creado = pacienteService.crear(dto);
+    public ResponseEntity<PacienteDetalleDTO> crear(@Valid @RequestBody PacienteRequestDTO dto){
+        PacienteDetalleDTO creado = pacienteService.crear(dto);
         URI ubicacion = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(creado.id())
@@ -64,7 +64,7 @@ public class PacienteController {
     }
 
     @PutMapping ("/{id}")
-    public PacienteResponseDTO actualizar(@PathVariable Long id, 
+    public PacienteDetalleDTO actualizar(@PathVariable Long id, 
                                             @Valid @RequestBody PacienteRequestDTO dto){
         return pacienteService.actualizar(id, dto);
     }
@@ -82,7 +82,7 @@ public class PacienteController {
     }
 
     @PutMapping(value = "/{id}/foto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public PacienteResponseDTO subirFoto(@PathVariable Long id,
+    public PacienteDetalleDTO subirFoto(@PathVariable Long id,
                                         @RequestParam("archivo") MultipartFile archivo){
         return pacienteService.actualizarFoto(id, archivo);
     }

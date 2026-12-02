@@ -42,4 +42,9 @@ public class UsuarioActual {
         }
         return doctor;
     }
+
+    public boolean tieneRol(Rol rol) {
+        return obtener().authorities().stream()
+            .anyMatch(a -> a.getAuthority().equals("ROLE_" + rol.name()));
+    }
 }
