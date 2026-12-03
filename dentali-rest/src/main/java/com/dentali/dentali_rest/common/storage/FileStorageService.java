@@ -9,7 +9,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Map;
+import java.nio.file.StandardOpenOption;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -31,14 +31,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 public class FileStorageService {
-
-    /** Extensión con que se guarda cada tipo (el BMP nunca se guarda: se convierte a PNG). */
-    private static final Map<String, String> EXTENSIONES = Map.of(
-        "image/jpeg", "jpg",
-        "image/png", "png",
-        "image/webp", "webp",
-        "application/pdf", "pdf"
-    );
 
     private final Path rutaBase;
 
@@ -62,16 +54,16 @@ public class FileStorageService {
 
     /**
      * Guarda un archivo según su política y describe lo que quedó en disco.
+     * El formato se decide por el CONTENIDO (magic bytes); el Content-Type del cliente se ignora.
      * Si es BMP, lo convierte a PNG sin pérdida.
      */
     public ArchivoGuardado guardar(MultipartFile archivo, String carpeta, PoliticaArchivo politica){
-        validar(archivo, politica);
+        FormatoArchivo formato = validar(archivo, politica);
 
-        String tipo = archivo.getContentType();
-        boolean esBmp = "image/bmp".equals(tipo);
-        String tipoFinal = esBmp ? "image/png" : tipo;
+        boolean esBmp = formato == FormatoArchivo.BMP;
+        FormatoArchivo formatoFinal = esBmp ? FormatoArchivo.PNG : formato;
 
-        String rutaRelativa = carpeta + "/" + UUID.randomUUID() + "." + EXTENSIONES.get(tipoFinal);
+        String rutaRelativa = carpeta + "/" + UUID.randomUUID() + "." + formatoFinal.extension();
         Path destino = resolverSeguro(rutaRelativa);
 
         try{
@@ -79,7 +71,7 @@ public class FileStorageService {
             long tamano;
             if(esBmp){
                 byte[] png = convertirBmpAPng(archivo.getBytes());
-                Files.write(destino, png);                     // falla si ya existe (por defecto CREATE_NEW no; ver nota)
+                Files.write(destino, png, StandardOpenOption.CREATE_NEW);   // como Files.copy: nunca sobrescribe
                 tamano = png.length;
             }else{
                 try(InputStream entrada = archivo.getInputStream()){
@@ -87,7 +79,8 @@ public class FileStorageService {
                 }
                 tamano = archivo.getSize();
             }
-            return new ArchivoGuardado(rutaRelativa, nombreSeguro(archivo.getOriginalFilename()), tipoFinal, tamano);
+            return new ArchivoGuardado(rutaRelativa, nombreSeguro(archivo.getOriginalFilename()),
+                    formatoFinal.tipo(), tamano);
         }catch(IOException e){
             throw new UncheckedIOException("No se pudo guardar el archivo.", e);
         }
@@ -131,7 +124,12 @@ public class FileStorageService {
 
     // ---------------- Ayudantes privados -------------------
 
-    private void validar(MultipartFile archivo, PoliticaArchivo politica){
+    /**
+     * Revisa el archivo y devuelve su formato REAL. Orden:
+     * 1. vacío → 400 · 2. tamaño → 413 · 3. contenido no reconocido → 415
+     * 4. formato no permitido por la política → 415 · 5. extensión que no coincide con el contenido → 415
+     */
+    private FormatoArchivo validar(MultipartFile archivo, PoliticaArchivo politica){
         if(archivo == null || archivo.isEmpty()){
             throw new ArchivoInvalidoException("El archivo está vacío.", HttpStatus.BAD_REQUEST);
         }
@@ -140,10 +138,43 @@ public class FileStorageService {
                     + politica.tamanoMaximoMb() + " MB para " + politica.nombre() + ".",
                     HttpStatus.CONTENT_TOO_LARGE);
         }
-        if(!politica.permite(archivo.getContentType())){
+
+        FormatoArchivo formato = FormatoArchivo.detectar(leerCabecera(archivo))
+                .orElseThrow(() -> new ArchivoInvalidoException(
+                        "El contenido del archivo no corresponde a ningún formato permitido para "
+                        + politica.nombre() + ".", HttpStatus.UNSUPPORTED_MEDIA_TYPE));
+
+        if(!politica.permite(formato.tipo())){
             throw new ArchivoInvalidoException("Formato no permitido para " + politica.nombre()
-                    + ": " + archivo.getContentType(), HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+                    + ": " + formato.name() + ".", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
         }
+
+        String ext = extensionDe(archivo.getOriginalFilename());
+        if(!formato.aceptaExtension(ext)){
+            String nombre = (ext == null) ? "no tiene extensión" : "se llama ." + ext;
+            throw new ArchivoInvalidoException("El archivo " + nombre + " pero su contenido es "
+                    + formato.name() + ". Renómbralo a ." + formato.extension() + " y vuelve a subirlo.",
+                    HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+        }
+        return formato;
+    }
+
+    /** Los primeros bytes del archivo, suficientes para reconocer su formato. */
+    private byte[] leerCabecera(MultipartFile archivo){
+        try(InputStream entrada = archivo.getInputStream()){
+            return entrada.readNBytes(FormatoArchivo.BYTES_CABECERA);
+        }catch(IOException e){
+            throw new UncheckedIOException("No se pudo leer el archivo.", e);
+        }
+    }
+
+    /** "rx.panoramica.JPG" → "JPG"; sin punto o terminado en punto → null. */
+    private String extensionDe(String nombre){
+        if(nombre == null){
+            return null;
+        }
+        int punto = nombre.lastIndexOf('.');
+        return (punto < 0 || punto == nombre.length() - 1) ? null : nombre.substring(punto + 1);
     }
 
     private byte[] convertirBmpAPng(byte[] bmp) throws IOException{
