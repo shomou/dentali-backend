@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 
@@ -63,6 +64,7 @@ public class HistoriaClinicaService {
 
     
     // ---------------- Consultas -------------------
+    @Transactional (propagation = Propagation.REQUIRES_NEW)
     public HistoriaClinicaResponseDTO obtener(Long pacienteId) {
         HistoriaClinica historia = historiaClinicaRepository.findByPacienteId(pacienteId)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Historia clínica del paciente", pacienteId));
