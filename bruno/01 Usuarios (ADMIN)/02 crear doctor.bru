@@ -1,0 +1,33 @@
+meta {
+  name: crear doctor
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base}}/api/usuarios
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "doctor.prueba",
+    "password": "{{process.env.NUEVA_PASS}}",
+    "roles": [
+      "DOCTOR"
+    ],
+    "doctorId": {{nuevoDoctorId}}
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201 || res.getStatus() === 200) {
+    bru.setEnvVar("nuevoUsuarioId", res.getBody().id);
+  }
+}
+
+docs {
+  Necesita un doctor activo sin cuenta: crea antes uno en `03 Doctores / crear` (guarda `{{nuevoDoctorId}}`).
+  Roles: ADMIN, DOCTOR, RECEPCION (combinables). Contraseña 12–72 caracteres.
+}

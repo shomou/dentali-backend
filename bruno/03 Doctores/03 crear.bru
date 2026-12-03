@@ -1,0 +1,40 @@
+meta {
+  name: crear
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base}}/api/doctores
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Sofía",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Bruno",
+    "curp": "PUBS900101MDFRRF09",
+    "cedulaProfesional": "99887766",
+    "email": "sofia.prueba@clinica.mx",
+    "telefono": "5500000001",
+    "especialidades": [
+      {
+        "especialidadId": 1,
+        "cedulaEspecialidad": "11223344"
+      }
+    ]
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201 || res.getStatus() === 200) {
+    bru.setEnvVar("nuevoDoctorId", res.getBody().id);
+  }
+}
+
+docs {
+  Solo ADMIN. `cedulaProfesional` y `curp` no se repiten (409): cámbialos si ya lo creaste.
+  `especialidades` opcional; en PUT reemplaza la lista.
+}

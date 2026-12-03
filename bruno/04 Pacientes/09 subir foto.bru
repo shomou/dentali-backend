@@ -1,0 +1,19 @@
+meta {
+  name: subir foto
+  type: http
+  seq: 9
+}
+
+put {
+  url: {{base}}/api/pacientes/{{nuevoPacienteId}}/foto
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  archivo: @file(archivos/foto.jpg)
+}
+
+docs {
+  jpg, png o webp, hasta 5 MB. Prueba también `archivos/texto-disfrazado.png` → 415.
+}

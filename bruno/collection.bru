@@ -1,0 +1,17 @@
+headers {
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  # Dentali API
+
+  Orden de uso:
+  1. Selecciona el ambiente **local** (arriba a la derecha).
+  2. `00 Autenticación / 01 csrf` → guarda el token CSRF en `{{xsrf}}`.
+  3. Un login (`02`–`05`) según el rol que quieras probar. Bruno guarda la cookie de sesión.
+  4. Cualquier otra petición.
+
+  - Si recibes **403** en un POST/PUT/PATCH/DELETE justo después de un login, vuelve a correr `01 csrf`.
+  - Las contraseñas NO están aquí: se leen de `bruno/.env` (ignorado por git). Copia `.env.example` a `.env`.
+  - PUT = reemplazo completo: lo que no mandes se borra.
+}

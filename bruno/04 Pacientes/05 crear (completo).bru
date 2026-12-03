@@ -1,0 +1,46 @@
+meta {
+  name: crear (completo)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base}}/api/pacientes
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "María",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Bruno",
+    "fechaNacimiento": "1992-07-14",
+    "sexo": "M",
+    "entidadNacimientoId": 9,
+    "email": "maria.prueba@correo.mx",
+    "telefono": "5598765432",
+    "estadoCivilId": 2,
+    "ocupacion": "Contadora",
+    "religion": "Católica",
+    "domicilioCalle": "Av. Insurgentes Sur",
+    "domicilioNumeroExterior": "1234",
+    "domicilioNumeroInterior": "5B",
+    "domicilioColonia": "Del Valle",
+    "domicilioCodigoPostal": "03100",
+    "domicilioMunicipio": "Benito Juárez",
+    "domicilioEntidadId": 9,
+    "contactoEmergenciaNombre": "José Prueba",
+    "contactoEmergenciaTelefono": "5511112222"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201 || res.getStatus() === 200) {
+    bru.setEnvVar("nuevoPacienteId", res.getBody().id);
+  }
+}
+
+docs {
+  Si quien crea no es DOCTOR, la religión se ignora.
+}

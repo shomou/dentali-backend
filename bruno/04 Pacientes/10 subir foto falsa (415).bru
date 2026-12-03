@@ -1,0 +1,19 @@
+meta {
+  name: subir foto falsa (415)
+  type: http
+  seq: 10
+}
+
+put {
+  url: {{base}}/api/pacientes/{{nuevoPacienteId}}/foto
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  archivo: @file(archivos/texto-disfrazado.png)
+}
+
+docs {
+  Un texto con extensión .png: el contenido no es una imagen → 415.
+}

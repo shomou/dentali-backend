@@ -1,0 +1,40 @@
+meta {
+  name: actualizar
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{base}}/api/pacientes/{{nuevoPacienteId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "María",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Bruno",
+    "fechaNacimiento": "1992-07-14",
+    "sexo": "M",
+    "entidadNacimientoId": 9,
+    "email": "maria.prueba@correo.mx",
+    "telefono": "5590000000",
+    "estadoCivilId": 2,
+    "ocupacion": "Contadora",
+    "religion": "Católica",
+    "domicilioCalle": "Av. Insurgentes Sur",
+    "domicilioNumeroExterior": "1234",
+    "domicilioNumeroInterior": "5B",
+    "domicilioColonia": "Del Valle",
+    "domicilioCodigoPostal": "03100",
+    "domicilioMunicipio": "Benito Juárez",
+    "domicilioEntidadId": 9,
+    "contactoEmergenciaNombre": "José Prueba",
+    "contactoEmergenciaTelefono": "5511112222"
+  }
+}
+
+docs {
+  Reemplazo completo. Si no eres DOCTOR, la religión se conserva aunque no la mandes.
+}

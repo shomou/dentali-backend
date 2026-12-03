@@ -1,0 +1,30 @@
+meta {
+  name: login ana.lopez
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "ana.lopez",
+    "password": "{{process.env.ANA_PASS}}"
+  }
+}
+
+script:post-response {
+  // El token CSRF puede cambiar al iniciar sesión: tomamos el nuevo de la cookie si viene.
+  const sc = res.getHeader("set-cookie");
+  const lista = Array.isArray(sc) ? sc : (sc ? [sc] : []);
+  const c = lista.find(x => x.startsWith("XSRF-TOKEN="));
+  if (c) { bru.setVar("xsrf", c.split(";")[0].split("=")[1]); }
+}
+
+docs {
+  Rol: **DOCTOR + ADMIN (doctor 1)**.
+}

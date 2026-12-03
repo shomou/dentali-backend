@@ -1,0 +1,15 @@
+meta {
+  name: obtener
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base}}/api/pacientes/{{pacienteId}}
+  body: none
+  auth: none
+}
+
+docs {
+  DOCTOR ve todo; RECEPCION y ADMIN sin doctor reciben la vista sin `religion`.
+}

@@ -1,0 +1,16 @@
+meta {
+  name: listar
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base}}/api/pacientes/{{pacienteId}}/consultas
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 0
+  size: 20
+}

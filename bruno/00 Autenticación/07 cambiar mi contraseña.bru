@@ -1,0 +1,23 @@
+meta {
+  name: cambiar mi contraseña
+  type: http
+  seq: 7
+}
+
+put {
+  url: {{base}}/api/auth/password
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "passwordActual": "{{process.env.ANA_PASS}}",
+    "passwordNueva": "{{process.env.NUEVA_PASS}}"
+  }
+}
+
+docs {
+  ⚠️ Cambia de verdad la contraseña del usuario conectado (aquí, pensada para ana.lopez).
+  409 si la actual no coincide o la nueva es igual. Para regresarla, intercambia los dos valores.
+}

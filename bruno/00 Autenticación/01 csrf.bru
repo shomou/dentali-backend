@@ -1,0 +1,19 @@
+meta {
+  name: csrf
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base}}/api/auth/csrf
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setVar("xsrf", res.getBody().token);
+}
+
+docs {
+  Pública. Guarda el token en `{{xsrf}}`; el header de la colección lo manda en cada petición.
+}

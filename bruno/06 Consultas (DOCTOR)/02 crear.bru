@@ -1,0 +1,42 @@
+meta {
+  name: crear
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base}}/api/pacientes/{{pacienteId}}/consultas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "motivoConsulta": "Dolor en molar inferior derecho",
+    "exploracion": "Caries profunda en pieza 46, dolor a la percusión",
+    "diagnostico": "Pulpitis reversible pieza 46",
+    "tratamiento": "Remoción de caries y resina",
+    "indicaciones": "Ibuprofeno 400 mg cada 8 h por 3 días",
+    "pronostico": "Favorable",
+    "signosVitales": {
+      "presionSistolica": 120,
+      "presionDiastolica": 80,
+      "frecuenciaCardiaca": 72,
+      "temperaturaC": 36.5,
+      "pesoKg": 70,
+      "tallaM": 1.75,
+      "frecuenciaRespiratoria": 16,
+      "saturacionO2": 98
+    }
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201 || res.getStatus() === 200) {
+    bru.setEnvVar("nuevaConsultaId", res.getBody().id);
+  }
+}
+
+docs {
+  Solo `motivoConsulta` es obligatorio. `fechaAtencion` opcional (no futura). Queda en BORRADOR.
+}

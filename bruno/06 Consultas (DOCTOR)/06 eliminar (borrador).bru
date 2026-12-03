@@ -1,0 +1,15 @@
+meta {
+  name: eliminar (borrador)
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{base}}/api/consultas/{{nuevaConsultaId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Solo el autor y solo borradores. Una firmada → 409.
+}

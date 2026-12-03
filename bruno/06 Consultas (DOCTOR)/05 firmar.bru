@@ -1,0 +1,15 @@
+meta {
+  name: firmar
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{base}}/api/consultas/{{nuevaConsultaId}}/firmar
+  body: none
+  auth: none
+}
+
+docs {
+  Solo el autor. Después es inmutable (trigger en BD).
+}

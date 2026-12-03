@@ -1,0 +1,11 @@
+meta {
+  name: desactivar
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{base}}/api/pacientes/{{nuevoPacienteId}}/desactivar
+  body: none
+  auth: none
+}

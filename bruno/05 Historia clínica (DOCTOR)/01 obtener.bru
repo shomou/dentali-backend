@@ -1,0 +1,15 @@
+meta {
+  name: obtener
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base}}/api/pacientes/{{pacienteId}}/historia-clinica
+  body: none
+  auth: none
+}
+
+docs {
+  Se registra en la bitácora (CONSULTAR).
+}

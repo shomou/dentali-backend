@@ -1,0 +1,19 @@
+meta {
+  name: subir foto
+  type: http
+  seq: 7
+}
+
+put {
+  url: {{base}}/api/doctores/{{nuevoDoctorId}}/foto
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  archivo: @file(archivos/foto.jpg)
+}
+
+docs {
+  jpg, png o webp, hasta 5 MB. Se valida por CONTENIDO (magic bytes) y la extensión debe coincidir.
+}

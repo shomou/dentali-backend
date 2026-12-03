@@ -1,0 +1,21 @@
+meta {
+  name: agregar nota aclaratoria
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{base}}/api/consultas/{{consultaId}}/notas-aclaratorias
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "texto": "Corrección: la pieza afectada es la 46, no la 36."
+  }
+}
+
+docs {
+  Solo sobre consultas FIRMADAS. Nunca se editan ni se borran.
+}

@@ -1,0 +1,27 @@
+meta {
+  name: crear recepción
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base}}/api/usuarios
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "recepcion.prueba",
+    "password": "{{process.env.NUEVA_PASS}}",
+    "roles": [
+      "RECEPCION"
+    ]
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201 || res.getStatus() === 200) {
+    bru.setEnvVar("nuevoUsuarioId", res.getBody().id);
+  }
+}

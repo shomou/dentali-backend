@@ -1,0 +1,28 @@
+meta {
+  name: subir
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base}}/api/pacientes/{{pacienteId}}/estudios
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  datos: {"tipoEstudioId":4,"fechaEstudio":"2026-11-28","descripcion":"Panorámica de prueba (Bruno)"} @contentType(application/json)
+  archivo: @file(archivos/radiografia.png)
+}
+
+script:post-response {
+  if (res.getStatus() === 201 || res.getStatus() === 200) {
+    bru.setEnvVar("nuevoEstudioId", res.getBody().id);
+  }
+}
+
+docs {
+  ⚠️ Crea un estudio PERMANENTE (no hay DELETE, NOM-004).
+  Tipos: 1 Periapical · 2 Aleta · 3 Oclusal · 4 Panorámica · 5 Cefalométrica · 6 CBCT · 7 Foto clínica · 8 Otro.
+  La parte `datos` debe ir como application/json. `consultaId` opcional, de la MISMA historia.
+}

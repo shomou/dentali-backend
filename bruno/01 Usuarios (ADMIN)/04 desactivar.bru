@@ -1,0 +1,15 @@
+meta {
+  name: desactivar
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{base}}/api/usuarios/{{nuevoUsuarioId}}/desactivar
+  body: none
+  auth: none
+}
+
+docs {
+  Corta su sesión en la siguiente petición (UsuarioVigenteFilter). 409 si es tu propia cuenta.
+}

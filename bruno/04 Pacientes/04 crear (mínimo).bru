@@ -1,0 +1,32 @@
+meta {
+  name: crear (mínimo)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{base}}/api/pacientes
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "María",
+    "primerApellido": "Prueba",
+    "segundoApellido": "Bruno",
+    "fechaNacimiento": "1992-07-14",
+    "sexo": "M",
+    "entidadNacimientoId": 9
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201 || res.getStatus() === 200) {
+    bru.setEnvVar("nuevoPacienteId", res.getBody().id);
+  }
+}
+
+docs {
+  Sin `curp` a propósito (si la mandas debe coincidir con fecha, sexo y entidad).
+}

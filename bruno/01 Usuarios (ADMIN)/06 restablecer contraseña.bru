@@ -1,0 +1,17 @@
+meta {
+  name: restablecer contraseña
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{base}}/api/usuarios/{{nuevoUsuarioId}}/password
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "passwordNueva": "{{process.env.NUEVA_PASS}}"
+  }
+}

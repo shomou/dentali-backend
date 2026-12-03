@@ -1,0 +1,21 @@
+meta {
+  name: crear (mínima)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base}}/api/pacientes/{{nuevoPacienteId}}/historia-clinica
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "grupoSanguineo": "O+"
+  }
+}
+
+docs {
+  El doctor que la abre sale de la sesión. 409 si el paciente ya tiene historia.
+}

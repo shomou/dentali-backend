@@ -1,0 +1,15 @@
+meta {
+  name: desactivar
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{base}}/api/doctores/{{nuevoDoctorId}}/desactivar
+  body: none
+  auth: none
+}
+
+docs {
+  Solo ADMIN.
+}

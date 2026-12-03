@@ -1,0 +1,30 @@
+meta {
+  name: login recepcion
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{base}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "recepcion",
+    "password": "{{process.env.RECEPCION_PASS}}"
+  }
+}
+
+script:post-response {
+  // El token CSRF puede cambiar al iniciar sesión: tomamos el nuevo de la cookie si viene.
+  const sc = res.getHeader("set-cookie");
+  const lista = Array.isArray(sc) ? sc : (sc ? [sc] : []);
+  const c = lista.find(x => x.startsWith("XSRF-TOKEN="));
+  if (c) { bru.setVar("xsrf", c.split(";")[0].split("=")[1]); }
+}
+
+docs {
+  Rol: **RECEPCION**.
+}

@@ -1,0 +1,20 @@
+meta {
+  name: listar
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base}}/api/pacientes
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 0
+  size: 20
+}
+
+docs {
+  Resumen para todos los roles: id, nombreCompleto, fechaNacimiento, sexo, telefono, estado.
+}

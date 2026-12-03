@@ -1,0 +1,15 @@
+meta {
+  name: buscar por texto
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base}}/api/pacientes
+  body: none
+  auth: none
+}
+
+params:query {
+  texto: prueba
+}

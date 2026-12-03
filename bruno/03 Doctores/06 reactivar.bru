@@ -1,0 +1,15 @@
+meta {
+  name: reactivar
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{base}}/api/doctores/{{nuevoDoctorId}}/reactivar
+  body: none
+  auth: none
+}
+
+docs {
+  Solo ADMIN.
+}

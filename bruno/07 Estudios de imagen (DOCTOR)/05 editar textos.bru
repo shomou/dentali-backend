@@ -1,0 +1,22 @@
+meta {
+  name: editar textos
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{base}}/api/estudios/{{estudioId}}/textos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "descripcion": "Periapical pieza 36",
+    "interpretacion": "Lesión periapical compatible con absceso"
+  }
+}
+
+docs {
+  Lo único editable de un estudio.
+}

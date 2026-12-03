@@ -1,0 +1,77 @@
+meta {
+  name: actualizar (completa)
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{base}}/api/pacientes/{{nuevoPacienteId}}/historia-clinica
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "grupoSanguineo": "A+",
+    "enfermedadesUltimoAnio": "Gripe en marzo",
+    "alergicoMedicamentos": true,
+    "alergiasDetalle": "Penicilina",
+    "anestesiadoPreviamente": true,
+    "problemasAnestesia": false,
+    "hemorragiasFrecuentes": false,
+    "sangradoAbundante": false,
+    "hospitalizado": true,
+    "hospitalizacionMotivo": "Apendicitis 2015",
+    "cirugias": true,
+    "cirugiasMotivo": "Apendicectomía",
+    "enfermedadActual": false,
+    "tomaMedicamentos": true,
+    "medicamentosDetalle": "Losartán 50 mg cada 24 h",
+    "bifosfonatos": false,
+    "antecedentesPersonales": {
+      "1": false,
+      "2": true,
+      "6": false
+    },
+    "antecedentesHeredofamiliares": [
+      {
+        "enfermedadId": 1,
+        "parentescoId": 2
+      },
+      {
+        "enfermedadId": 16,
+        "parentescoId": 4
+      }
+    ],
+    "cepilladosPorDia": 3,
+    "auxiliaresHigieneIds": [
+      1,
+      2,
+      3
+    ],
+    "fuma": false,
+    "alcohol": true,
+    "alcoholFrecuencia": "Social, fines de semana",
+    "otrasSustancias": false,
+    "embarazada": false,
+    "lactando": false,
+    "exploracion": {
+      "cara": "Simétrica",
+      "labios": "Hidratados, sin lesiones",
+      "lengua": "Saburral leve"
+    },
+    "hallazgosAtmIds": [
+      2
+    ],
+    "atmObservaciones": "Chasquido al abrir del lado derecho",
+    "estadosPeriodontalesIds": [
+      2
+    ],
+    "planTratamiento": "Profilaxis y resina en pieza 36"
+  }
+}
+
+docs {
+  Reemplazo completo. Si un sí/no es true, su detalle es obligatorio. Embarazo/lactancia no aplican a sexo H.
+  ATM 1 (Sana) y periodontal 1 (Sano) no se combinan con otros.
+}

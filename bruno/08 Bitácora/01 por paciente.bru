@@ -1,0 +1,20 @@
+meta {
+  name: por paciente
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base}}/api/pacientes/{{pacienteId}}/bitacora
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 0
+  size: 20
+}
+
+docs {
+  ADMIN: cualquier paciente. DOCTOR: solo si lo atiende (abrió su historia o tiene consultas). RECEPCION: 403.
+}
