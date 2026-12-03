@@ -9,6 +9,9 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.dentali.dentali_rest.bitacora.AccionBitacora;
+import com.dentali.dentali_rest.bitacora.BitacoraService;
+import com.dentali.dentali_rest.bitacora.RecursoBitacora;
 import com.dentali.dentali_rest.common.exception.RecursoNoEncontradoException;
 import com.dentali.dentali_rest.common.exception.ReglaNegocioException;
 import com.dentali.dentali_rest.consultas.dto.ConsultaRequestDTO;
@@ -36,20 +39,35 @@ public class ConsultaService {
     private final NotaAclaratoriaRepository notaAclaratoriaRepository;
     private final UsuarioActual usuarioActual;
 
+    private final BitacoraService bitacoraService;
+
+
     // --------- Consultas ---------
     public Page<ConsultaResponseDTO> listar(Long pacienteId, Pageable pageable){
         HistoriaClinica historia = buscarHisptoria(pacienteId);
+
+        bitacoraService.registrar(AccionBitacora.CONSULTAR, RecursoBitacora.CONSULTA, null, pacienteId);
+
         return consultaRepository.findByHistoriaClinicaId(historia.getId(), pageable)
         .map(consultaMapper::toResponse);
     }
 
     public ConsultaResponseDTO obtener(Long consultaId) {
-        return consultaMapper.toResponse(buscarConsulta(consultaId));
+
+        Consulta consultaEncontrada = buscarConsulta(consultaId);
+
+        bitacoraService.registrar(AccionBitacora.CONSULTAR, RecursoBitacora.CONSULTA, consultaId, pacienteDe(consultaEncontrada));
+
+        return consultaMapper.toResponse(consultaEncontrada);
     }
 
     // ---------- Notas aclaratorias ----------
     public List<NotaAclaratoriaResponseDTO> listarNotas(Long consultaId) {
-        buscarConsulta(consultaId);                       // 404 si la consulta no existe
+        
+        Consulta consultaEncontrada = buscarConsulta(consultaId); 
+
+        bitacoraService.registrar(AccionBitacora.CONSULTAR, RecursoBitacora.CONSULTA, consultaId, pacienteDe(consultaEncontrada));
+                              // 404 si la consulta no existe
         return notaAclaratoriaRepository.findByConsultaIdOrderByFechaCreacionAsc(consultaId)
                 .stream()
                 .map(consultaMapper::toResponse)
@@ -69,7 +87,11 @@ public class ConsultaService {
             consulta.setFechaAtencion(OffsetDateTime.now());
         }
 
-        return consultaMapper.toResponse(consultaRepository.save(consulta));
+        Consulta guardada = consultaRepository.save(consulta);
+
+        bitacoraService.registrar(AccionBitacora.CREAR, RecursoBitacora.CONSULTA, guardada.getId(), pacienteId);
+
+        return consultaMapper.toResponse(guardada);
     }
 
     @Transactional 
@@ -89,7 +111,11 @@ public class ConsultaService {
 
         consultaRepository.flush(); // Asegura que los cambios se guarden antes de mapear a DTO
 
-        return consultaMapper.toResponse(consultaRepository.save(consulta));
+        Consulta guardada = consultaRepository.save(consulta);
+
+        bitacoraService.registrar(AccionBitacora.MODIFICAR, RecursoBitacora.CONSULTA, guardada.getId(), pacienteDe(guardada));
+
+        return consultaMapper.toResponse(guardada);
     }
 
     @Transactional 
@@ -97,6 +123,7 @@ public class ConsultaService {
         Consulta consulta = buscarConsulta(consultaId);
         verificarBorrador(consulta);
         verificarAutor(consulta, usuarioActual.doctorActivo());
+        bitacoraService.registrar(AccionBitacora.ELIMINAR, RecursoBitacora.CONSULTA, consulta.getId(), pacienteDe(consulta));
         consultaRepository.delete(consulta);
     }
 
@@ -106,6 +133,9 @@ public class ConsultaService {
         verificarAutor(consulta, usuarioActual.doctorActivo());
         consulta.firmar();
         consultaRepository.flush(); // Asegura que los cambios se guarden antes de mapear a DTO
+
+        bitacoraService.registrar(AccionBitacora.FIRMAR, RecursoBitacora.CONSULTA, consulta.getId(), pacienteDe(consulta));
+
         return consultaMapper.toResponse(consulta);
     }
 
@@ -119,6 +149,11 @@ public class ConsultaService {
         Doctor doctor = usuarioActual.doctorActivo(); 
 
         NotaAclaratoria nota = new NotaAclaratoria(consulta, doctor, dto.texto().strip());
+
+        Consulta guardada = consultaRepository.save(consulta); // Asegura que la relación se guarde antes de mapear a DTO
+
+        bitacoraService.registrar(AccionBitacora.CREAR, RecursoBitacora.NOTA_ACLARATORIA, guardada.getId(), pacienteDe(consulta));
+
         return consultaMapper.toResponse(notaAclaratoriaRepository.save(nota));
     }
 
@@ -148,6 +183,11 @@ public class ConsultaService {
             throw new AccessDeniedException(
                     "Solo el doctor que registró la consulta puede modificarla, eliminarla o firmarla");
         }
+    }
+
+    private Long pacienteDe(Consulta consulta) {
+        return consulta.getHistoriaClinica().getPaciente().getId();
+
     }
 
 }

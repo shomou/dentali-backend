@@ -11,12 +11,14 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 
 import com.dentali.dentali_rest.catalogos.HallazgoAtmRepository;
 import com.dentali.dentali_rest.catalogos.Parentesco;
+import com.dentali.dentali_rest.bitacora.AccionBitacora;
+import com.dentali.dentali_rest.bitacora.BitacoraService;
+import com.dentali.dentali_rest.bitacora.RecursoBitacora;
 import com.dentali.dentali_rest.catalogos.AuxiliarHigiene;
 import com.dentali.dentali_rest.catalogos.AuxiliarHigieneRepository;
 import com.dentali.dentali_rest.catalogos.Enfermedad;
@@ -61,14 +63,16 @@ public class HistoriaClinicaService {
     private final AuxiliarHigieneRepository auxiliarHigieneRepository;
     private final ParentescoRepository parentescoRepository;
     private final HistoriaClinicaMapper historiaClinicaMapper;
+    private final BitacoraService bitacoraService;
 
     
     // ---------------- Consultas -------------------
-    @Transactional (propagation = Propagation.REQUIRES_NEW)
     public HistoriaClinicaResponseDTO obtener(Long pacienteId) {
         HistoriaClinica historia = historiaClinicaRepository.findByPacienteId(pacienteId)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Historia clínica del paciente", pacienteId));
         
+                bitacoraService.registrar(AccionBitacora.CONSULTAR, RecursoBitacora.HISTORIA_CLINICA, historia.getId(), pacienteId);
+
         return historiaClinicaMapper.toResponse(historia);
     }
 
@@ -96,7 +100,10 @@ public class HistoriaClinicaService {
         historia.setDoctorApertura(doctor);
         llenarColecciones(historia, dto);
 
-        return historiaClinicaMapper.toResponse(historiaClinicaRepository.save(historia));
+        HistoriaClinica guardada = historiaClinicaRepository.save(historia);
+        bitacoraService.registrar(AccionBitacora.CREAR, RecursoBitacora.HISTORIA_CLINICA, guardada.getId(), pacienteId);
+
+        return historiaClinicaMapper.toResponse(guardada);
 
     }
 

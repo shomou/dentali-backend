@@ -7,6 +7,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.dentali.dentali_rest.bitacora.AccionBitacora;
+import com.dentali.dentali_rest.bitacora.BitacoraService;
+import com.dentali.dentali_rest.bitacora.RecursoBitacora;
 import com.dentali.dentali_rest.catalogos.TipoEstudioImagen;
 import com.dentali.dentali_rest.catalogos.TipoEstudioImagenRepository;
 import com.dentali.dentali_rest.common.exception.RecursoNoEncontradoException;
@@ -40,6 +43,7 @@ public class EstudioImagenService {
     private final ConsultaRepository consultaRepository;
     private final FileStorageService fileStorageService;
     private final EstudioImagenMapper estudioImagenMapper;
+    private final BitacoraService bitacoraService;
 
     /** Lo que necesita el controlador para responder con el archivo */
     public record ArchivoEstudio(Resource recurso, String tipoContenido, String nombreOriginal){};
@@ -48,6 +52,8 @@ public class EstudioImagenService {
     public List<EstudioImagenResponseDTO> listar(Long pacienteId){
         HistoriaClinica historia = buscarHistoria(pacienteId);
 
+        bitacoraService.registrar(AccionBitacora.CONSULTAR, RecursoBitacora.ESTUDIO_IMAGEN, null, pacienteId);
+
         return estudioImagenRepository.findByHistoriaClinicaIdOrderByFechaEstudioDescIdDesc(historia.getId())
                 .stream()
                 .map(estudioImagenMapper::toResponse)
@@ -55,7 +61,12 @@ public class EstudioImagenService {
     }
 
     public EstudioImagenResponseDTO obtener(Long estudioId){
-        return estudioImagenMapper.toResponse(buscarEstudio(estudioId));
+
+        EstudioImagen estudio = buscarEstudio(estudioId);
+
+        bitacoraService.registrar(AccionBitacora.CONSULTAR, RecursoBitacora.ESTUDIO_IMAGEN, estudioId, pacienteDe(estudio));
+
+        return estudioImagenMapper.toResponse(estudio);
     }
 
 
@@ -64,6 +75,9 @@ public class EstudioImagenService {
 
         Resource recurso = fileStorageService.cargar(estudio.getArchivoRuta())
                 .orElseThrow(()-> new RecursoNoEncontradoException("Archivo del estudio de imagen", estudioId));
+
+        bitacoraService.registrar(AccionBitacora.DESCARGAR, RecursoBitacora.ESTUDIO_IMAGEN, estudioId, pacienteDe(estudio));
+
         return new ArchivoEstudio(recurso, estudio.getTipoContenido(), estudio.getNombreOriginal());
     }
 
@@ -90,7 +104,11 @@ public class EstudioImagenService {
         estudio.setDescripcion(limpiar(dto.descripcion()));
         estudio.setInterpretacion(limpiar(dto.interpretacion()));
 
-        return estudioImagenMapper.toResponse(estudioImagenRepository.save(estudio));
+        EstudioImagen guardadoEnBD = estudioImagenRepository.save(estudio);
+
+        bitacoraService.registrar(AccionBitacora.CREAR, RecursoBitacora.ESTUDIO_IMAGEN, guardadoEnBD.getId(), pacienteId);
+
+        return estudioImagenMapper.toResponse(guardadoEnBD);
     }
 
     @Transactional 
@@ -100,6 +118,9 @@ public class EstudioImagenService {
         estudio.setDescripcion(limpiar(dto.descripcion()));
         estudio.setInterpretacion(limpiar(dto.interpretacion()));
         estudioImagenRepository.flush();
+
+        bitacoraService.registrar(AccionBitacora.MODIFICAR, RecursoBitacora.ESTUDIO_IMAGEN, estudioId, pacienteDe(estudio));
+
         return estudioImagenMapper.toResponse(estudio);
     }
 
@@ -135,5 +156,9 @@ public class EstudioImagenService {
         return (texto == null || texto.isBlank()) ? null : texto.strip();
     }
 
+
+    private Long pacienteDe(EstudioImagen estudio) {
+        return estudio.getHistoriaClinica().getPaciente().getId();
+    }
 
 }
