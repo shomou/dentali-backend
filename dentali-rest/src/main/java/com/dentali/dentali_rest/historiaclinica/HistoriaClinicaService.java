@@ -13,7 +13,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-
 import com.dentali.dentali_rest.catalogos.HallazgoAtmRepository;
 import com.dentali.dentali_rest.catalogos.Parentesco;
 import com.dentali.dentali_rest.bitacora.AccionBitacora;
@@ -42,21 +41,24 @@ import com.dentali.dentali_rest.seguridad.UsuarioActual;
 
 import lombok.RequiredArgsConstructor;
 
-@Service 
-@RequiredArgsConstructor 
-@Transactional (readOnly = true)
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class HistoriaClinicaService {
 
-    // Ids de catálogo con significado especial (ver V7). Constantes, no "números mágicos".
+    // Ids de catálogo con significado especial (ver V7). Constantes, no "números
+    // mágicos".
     private static final Short HALLAZGO_ATM_SANA = 1;
     private static final Short ESTADO_PERIODONTAL_SANO = 1;
 
-    // serviciode usuario actual, para obtener el doctor que está haciendo la operación. Por ahora lo pasamos en el DTO.
+    // serviciode usuario actual, para obtener el doctor que está haciendo la
+    // operación. Por ahora lo pasamos en el DTO.
     private final UsuarioActual usuarioActual;
 
-    // --- Dependencias (inyectadas por constructor gracias a @RequiredArgsConstructor)  -------
+    // --- Dependencias (inyectadas por constructor gracias a
+    // @RequiredArgsConstructor) -------
     private final HistoriaClinicaRepository historiaClinicaRepository;
-    private final PacienteRepository pacienteRepository;    
+    private final PacienteRepository pacienteRepository;
     private final HallazgoAtmRepository hallazgoAtmRepository;
     private final EnfermedadRepository enfermedadRepository;
     private final EstadoPeriodontalRepository estadoPeriodontalRepository;
@@ -65,30 +67,29 @@ public class HistoriaClinicaService {
     private final HistoriaClinicaMapper historiaClinicaMapper;
     private final BitacoraService bitacoraService;
 
-    
     // ---------------- Consultas -------------------
     public HistoriaClinicaResponseDTO obtener(Long pacienteId) {
         HistoriaClinica historia = historiaClinicaRepository.findByPacienteId(pacienteId)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Historia clínica del paciente", pacienteId));
-        
-                bitacoraService.registrar(AccionBitacora.CONSULTAR, RecursoBitacora.HISTORIA_CLINICA, historia.getId(), pacienteId);
+
+        bitacoraService.registrar(AccionBitacora.CONSULTAR, RecursoBitacora.HISTORIA_CLINICA, historia.getId(),
+                pacienteId);
 
         return historiaClinicaMapper.toResponse(historia);
     }
 
-
     // ---------------- Escrituras -------------------
-    @Transactional 
-    public HistoriaClinicaResponseDTO crear(Long pacienteId, HistoriaClinicaRequestDTO dto){
-        // Validaciones        
+    @Transactional
+    public HistoriaClinicaResponseDTO crear(Long pacienteId, HistoriaClinicaRequestDTO dto) {
+        // Validaciones
         Paciente paciente = buscarPacienteActivo(pacienteId);
 
-        if(historiaClinicaRepository.existsByPacienteId(pacienteId)){
+        if (historiaClinicaRepository.existsByPacienteId(pacienteId)) {
             throw new ReglaNegocioException(
-                "El paciente con id " + pacienteId + " ya tiene historia clínica");
+                    "El paciente con id " + pacienteId + " ya tiene historia clínica");
         }
 
-        Doctor doctor = usuarioActual.doctorActivo(); 
+        Doctor doctor = usuarioActual.doctorActivo();
 
         validarSexo(paciente, dto);
 
@@ -107,46 +108,50 @@ public class HistoriaClinicaService {
 
     }
 
-    @Transactional 
-    public HistoriaClinicaResponseDTO actualizar(Long pacienteId, HistoriaClinicaRequestDTO dto){
+    @Transactional
+    public HistoriaClinicaResponseDTO actualizar(Long pacienteId, HistoriaClinicaRequestDTO dto) {
         Paciente paciente = buscarPacienteActivo(pacienteId);
         HistoriaClinica historia = historiaClinicaRepository.findByPacienteId(pacienteId)
-            .orElseThrow(() -> new RecursoNoEncontradoException("Historia clínica del paciente", pacienteId));
-        
-            validarSexo(paciente, dto);
+                .orElseThrow(() -> new RecursoNoEncontradoException("Historia clínica del paciente", pacienteId));
 
-            historiaClinicaMapper.actualizarEntidad(dto, historia);
-            vaciarColecciones(historia);
-            llenarColecciones(historia, dto);
+        validarSexo(paciente, dto);
 
-            historiaClinicaRepository.flush();
+        historiaClinicaMapper.actualizarEntidad(dto, historia);
+        vaciarColecciones(historia);
+        llenarColecciones(historia, dto);
 
-            return historiaClinicaMapper.toResponse(historia);
+        historiaClinicaRepository.flush();
+
+        bitacoraService.registrar(AccionBitacora.MODIFICAR, RecursoBitacora.HISTORIA_CLINICA, historia.getId(),
+                pacienteId);
+
+        return historiaClinicaMapper.toResponse(historia);
     }
 
     // ----------- Métodos Privados Helpers ------------------------------
     private Paciente buscarPacienteActivo(Long id) {
         Paciente paciente = pacienteRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Paciente", id));
-        
-        if(paciente.getEstado() != EstadoPaciente.ACTIVO){
-            throw new ReglaNegocioException("El paciente con id "+ id + " está desactivado");
+
+        if (paciente.getEstado() != EstadoPaciente.ACTIVO) {
+            throw new ReglaNegocioException("El paciente con id " + id + " está desactivado");
         }
         return paciente;
     }
 
-    
-    private void validarSexo(Paciente paciente, HistoriaClinicaRequestDTO dto){
-        if(paciente.getSexo() == Sexo.H
-                && (Boolean.TRUE.equals(dto.embarazada()) || Boolean.TRUE.equals(dto.lactando()))){
+    private void validarSexo(Paciente paciente, HistoriaClinicaRequestDTO dto) {
+        if (paciente.getSexo() == Sexo.H
+                && (Boolean.TRUE.equals(dto.embarazada()) || Boolean.TRUE.equals(dto.lactando()))) {
             throw new ReglaNegocioException("Embarazo y lactancia no aplican para pacientes de Sexo H");
         }
     }
 
-
     // --------------- Ayudantes: colecciones ----------------
-    /** Agregar las colecciones administradas (nunca setX(new ...)). Sirve también para actualizar. */
-    private void llenarColecciones(HistoriaClinica historia, HistoriaClinicaRequestDTO dto){
+    /**
+     * Agregar las colecciones administradas (nunca setX(new ...)). Sirve también
+     * para actualizar.
+     */
+    private void llenarColecciones(HistoriaClinica historia, HistoriaClinicaRequestDTO dto) {
         // Antecedentes personales Map<idEnfermedad, padece>
         Map<Short, Boolean> personales = nuloAVacio(dto.antecedentesPersonales());
         for (Enfermedad e : buscarTodos(enfermedadRepository, personales.keySet(), Enfermedad::getId, "Enfermedad")) {
@@ -164,8 +169,7 @@ public class HistoriaClinicaService {
         Map<Short, Parentesco> parentescos = porId(buscarTodos(parentescoRepository,
                 heredo.stream().map(h -> h.parentescoId()).collect(Collectors.toSet()),
                 Parentesco::getId, "Parentesco"), Parentesco::getId);
-        
-        
+
         for (HeredofamiliarRequestDTO h : heredo) {
             Enfermedad e = enfermedades.get(h.enfermedadId());
             if (!e.isAplicaHeredofamiliar()) {
@@ -197,12 +201,11 @@ public class HistoriaClinicaService {
         }
     }
 
-
     // --------------- Ayudantes genéricos ----------------
 
     /** findAllById + 404 si falta alguno (pregunta 2 / mini-reto). */
     private <T> List<T> buscarTodos(JpaRepository<T, Short> repo, Collection<Short> ids,
-                                    Function<T, Short> obtenerId, String recurso) {
+            Function<T, Short> obtenerId, String recurso) {
         if (ids.isEmpty()) {
             return List.of();
         }
@@ -221,11 +224,22 @@ public class HistoriaClinicaService {
         return lista.stream().collect(Collectors.toMap(obtenerId, t -> t));
     }
 
-    private static <K, V> Map<K, V> nuloAVacio(Map<K, V> m) { return m == null ? Map.of() : m; }
-    private static <T> List<T> nuloAVacio(List<T> l)        { return l == null ? List.of() : l; }
-    private static <T> Set<T> nuloAVacio(Set<T> s)          { return s == null ? Set.of() : s; }
+    private static <K, V> Map<K, V> nuloAVacio(Map<K, V> m) {
+        return m == null ? Map.of() : m;
+    }
 
-    /** Vacía las colecciones administradas (sin reemplazarlas) para volver a llenarlas. */
+    private static <T> List<T> nuloAVacio(List<T> l) {
+        return l == null ? List.of() : l;
+    }
+
+    private static <T> Set<T> nuloAVacio(Set<T> s) {
+        return s == null ? Set.of() : s;
+    }
+
+    /**
+     * Vacía las colecciones administradas (sin reemplazarlas) para volver a
+     * llenarlas.
+     */
     private void vaciarColecciones(HistoriaClinica historia) {
         historia.getAntecedentesPersonales().clear();
         historia.getAntecedentesHeredofamiliares().clear();

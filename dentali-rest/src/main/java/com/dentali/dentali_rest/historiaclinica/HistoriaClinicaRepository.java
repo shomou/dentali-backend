@@ -12,4 +12,6 @@ public interface HistoriaClinicaRepository extends JpaRepository<HistoriaClinica
 
     boolean existsByPacienteId(Long pacienteId);
 
+    boolean existsByPacienteIdAndDoctorAperturaId(Long pacienteId, Long doctorId);
+
 }

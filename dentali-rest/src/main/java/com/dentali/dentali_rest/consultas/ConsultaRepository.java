@@ -8,4 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface ConsultaRepository extends JpaRepository<Consulta, Long>{
     @EntityGraph (attributePaths = {"doctor"})
     Page<Consulta> findByHistoriaClinicaId(Long historiaClinicaId, Pageable pageable);
+
+    boolean existsByHistoriaClinicaPacienteIdAndDoctorId(Long pacienteId, Long doctorId);
 }

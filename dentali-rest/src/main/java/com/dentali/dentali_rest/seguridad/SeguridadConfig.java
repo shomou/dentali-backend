@@ -60,6 +60,8 @@ public class SeguridadConfig {
 
                 // ------ Sólo Admin ----------
                 .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
+                .requestMatchers("/api/bitacora/**").hasRole("ADMIN")
+                .requestMatchers("/api/pacientes/*/bitacora").hasAnyRole("DOCTOR", "ADMIN")
                 .requestMatchers(HttpMethod.POST,"/api/doctores/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT,"/api/doctores/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH,"/api/doctores/**").hasRole("ADMIN")

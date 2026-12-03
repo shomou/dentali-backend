@@ -66,8 +66,7 @@ public class ConsultaService {
         
         Consulta consultaEncontrada = buscarConsulta(consultaId); 
 
-        bitacoraService.registrar(AccionBitacora.CONSULTAR, RecursoBitacora.CONSULTA, consultaId, pacienteDe(consultaEncontrada));
-                              // 404 si la consulta no existe
+        bitacoraService.registrar(AccionBitacora.CONSULTAR, RecursoBitacora.NOTA_ACLARATORIA, null, pacienteDe(consultaEncontrada));
         return notaAclaratoriaRepository.findByConsultaIdOrderByFechaCreacionAsc(consultaId)
                 .stream()
                 .map(consultaMapper::toResponse)
@@ -150,11 +149,11 @@ public class ConsultaService {
 
         NotaAclaratoria nota = new NotaAclaratoria(consulta, doctor, dto.texto().strip());
 
-        Consulta guardada = consultaRepository.save(consulta); // Asegura que la relación se guarde antes de mapear a DTO
+        NotaAclaratoria guardada = notaAclaratoriaRepository.save(nota); // Asegura que la relación se guarde antes de mapear a DTO
 
         bitacoraService.registrar(AccionBitacora.CREAR, RecursoBitacora.NOTA_ACLARATORIA, guardada.getId(), pacienteDe(consulta));
 
-        return consultaMapper.toResponse(notaAclaratoriaRepository.save(nota));
+        return consultaMapper.toResponse(guardada);
     }
 
     // --------- Ayudantes---------
