@@ -32,6 +32,8 @@ spring:
     max-page-size: 50
 
 dentali:
+ agenda:
+  duracion-minutos: 30
  storage:
   ruta-base: ${user.home}/dentali-uploads
 
