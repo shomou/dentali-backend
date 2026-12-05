@@ -2,8 +2,7 @@ package com.dentali.dentali_rest.pacientes.mapper;
 
 import java.time.LocalDate;
 import java.time.Period;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+
 
 import org.mapstruct.InheritConfiguration;
 import org.mapstruct.Mapper;
@@ -21,7 +20,8 @@ import com.dentali.dentali_rest.pacientes.dto.PacienteResumenDTO;
 
 @Mapper (
     componentModel = MappingConstants.ComponentModel.SPRING,
-    unmappedTargetPolicy = ReportingPolicy.ERROR
+    unmappedTargetPolicy = ReportingPolicy.ERROR,
+    uses = NombrePaciente.class
 )
 public interface PacienteMapper {
 
@@ -59,15 +59,4 @@ public interface PacienteMapper {
         return Period.between(fechaNacimiento, LocalDate.now()).getYears();
     }
 
-    @Named("nombrePaciente")
-    default String nombrePaciente(Paciente p) {
-        return unirNombre(p.getNombre(), p.getPrimerApellido(), p.getSegundoApellido());
-    }
-
-
-    private static String unirNombre(String... partes) {
-    return Stream.of(partes)
-            .filter(s -> s != null && !s.isBlank())
-            .collect(Collectors.joining(" "));
-    }
 }

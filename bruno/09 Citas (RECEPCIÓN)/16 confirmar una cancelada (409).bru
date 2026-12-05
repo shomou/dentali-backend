@@ -1,0 +1,15 @@
+meta {
+  name: confirmar una cancelada (409)
+  type: http
+  seq: 16
+}
+
+patch {
+  url: {{base}}/api/citas/{{citaId}}/confirmar
+  body: none
+  auth: none
+}
+
+docs {
+  409: una cita final no se revive; se agenda otra.
+}

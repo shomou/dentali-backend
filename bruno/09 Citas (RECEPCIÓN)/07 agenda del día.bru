@@ -1,0 +1,22 @@
+meta {
+  name: agenda del día
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{base}}/api/citas
+  body: none
+  auth: none
+}
+
+params:query {
+  desde: {{diaPrueba}}T00:00:00-06:00
+  hasta: {{diaPrueba}}T23:59:00-06:00
+  page: 0
+  size: 50
+}
+
+docs {
+  Todas las citas que ocupan algún momento del rango, de todos los doctores, ordenadas por hora.
+}

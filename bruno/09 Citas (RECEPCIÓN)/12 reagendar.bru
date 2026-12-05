@@ -1,0 +1,21 @@
+meta {
+  name: reagendar
+  type: http
+  seq: 12
+}
+
+put {
+  url: {{base}}/api/citas/{{citaId}}/horario
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "inicio": "{{diaPrueba}}T12:00:00-06:00"
+  }
+}
+
+docs {
+  Mueve la cita (fin automático: 12:30). Si estaba CONFIRMADA vuelve a PROGRAMADA (hay que reconfirmar).
+}

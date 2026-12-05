@@ -1,0 +1,17 @@
+meta {
+  name: agenda de un doctor
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{base}}/api/citas
+  body: none
+  auth: none
+}
+
+params:query {
+  desde: {{diaPrueba}}T00:00:00-06:00
+  hasta: {{diaPrueba}}T23:59:00-06:00
+  doctorId: {{doctorId}}
+}

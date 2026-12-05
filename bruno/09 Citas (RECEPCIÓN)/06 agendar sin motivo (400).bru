@@ -1,0 +1,23 @@
+meta {
+  name: agendar sin motivo (400)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{base}}/api/citas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "pacienteId": 1,
+    "doctorId": 1,
+    "inicio": "{{diaPrueba}}T12:00:00-06:00"
+  }
+}
+
+docs {
+  400: `motivo` es obligatorio (`errores.motivo`).
+}

@@ -3,6 +3,9 @@ package com.dentali.dentali_rest.citas;
 import java.time.OffsetDateTime;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -35,5 +38,18 @@ public interface CitaRepository extends JpaRepository<Cita, Long>{
     )
     List<Cita> empalmesDelPaciente(Long pacienteId, OffsetDateTime inicio, OffsetDateTime fin,
                                 Long excluirId, EstadoCita cancelada);
+    
+    @EntityGraph(attributePaths = {"paciente", "doctor","creadaPor"})
+    @Query("""
+    		select c from Cita c
+    		where  c.inicio < :hasta
+    		  and  c.fin > :desde
+    		  and (:doctorId is null or c.doctor.id = :doctorId)
+    		  and (:estado is null or c.estado = :estado)
+    		order by c.inicio, c.id 
+    		
+    		"""
+    		)
+    Page<Cita> buscar(OffsetDateTime desde, OffsetDateTime hasta, Long doctorId, EstadoCita estado, Pageable pageable);
 
 }

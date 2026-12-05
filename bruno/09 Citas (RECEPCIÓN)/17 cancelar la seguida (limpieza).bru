@@ -1,0 +1,15 @@
+meta {
+  name: cancelar la seguida (limpieza)
+  type: http
+  seq: 17
+}
+
+patch {
+  url: {{base}}/api/citas/{{citaSeguidaId}}/cancelar
+  body: none
+  auth: none
+}
+
+docs {
+  Deja el día de prueba sin citas activas.
+}

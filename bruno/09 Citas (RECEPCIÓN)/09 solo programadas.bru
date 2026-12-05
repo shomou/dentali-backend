@@ -1,0 +1,21 @@
+meta {
+  name: solo programadas
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{base}}/api/citas
+  body: none
+  auth: none
+}
+
+params:query {
+  desde: {{diaPrueba}}T00:00:00-06:00
+  hasta: {{diaPrueba}}T23:59:00-06:00
+  estado: PROGRAMADA
+}
+
+docs {
+  Útil para las llamadas de confirmación. `estado` inválido → 400.
+}

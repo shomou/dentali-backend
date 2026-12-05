@@ -53,8 +53,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail manejarIntegridad(DataIntegrityViolationException ex) {
-        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
-                HttpStatus.CONFLICT, "La operación viola una restricción de la base de datos");
+        SQLException sql = buscarSqlException(ex);
+        String detalle = (sql != null && "23P01".equals(sql.getSQLState()))
+                ? "Ese horario se acaba de ocupar con otra cita. Recarga la agenda e intenta de nuevo."
+                : "La operación viola una restricción de la base de datos";
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, detalle);
         problema.setTitle("Conflicto de datos");
         return problema;
     }
@@ -164,6 +167,9 @@ public class GlobalExceptionHandler {
         }
         return null;
     }
+    
+    
+    
 
     /**
      * "ERROR: La consulta 5 está firmada…\n Where: PL/pgSQL…" → "La consulta 5 está

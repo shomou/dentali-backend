@@ -1,0 +1,15 @@
+meta {
+  name: no asistió antes de la hora (409)
+  type: http
+  seq: 14
+}
+
+patch {
+  url: {{base}}/api/citas/{{citaId}}/no-asistio
+  body: none
+  auth: none
+}
+
+docs {
+  409: la cita es a futuro.
+}

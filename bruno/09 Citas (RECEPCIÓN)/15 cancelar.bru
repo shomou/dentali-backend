@@ -1,0 +1,15 @@
+meta {
+  name: cancelar
+  type: http
+  seq: 15
+}
+
+patch {
+  url: {{base}}/api/citas/{{citaId}}/cancelar
+  body: none
+  auth: none
+}
+
+docs {
+  → CANCELADA (final). Libera el horario.
+}

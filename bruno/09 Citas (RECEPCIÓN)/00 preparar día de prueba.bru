@@ -1,0 +1,28 @@
+meta {
+  name: preparar día de prueba
+  type: http
+  seq: 0
+}
+
+get {
+  url: {{base}}/api/auth/yo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  // Elige un día al azar entre 30 y 365 días adelante: así cada ronda de pruebas
+  // usa un día "limpio" y no choca con las citas que dejó la ronda anterior.
+  const dias = 30 + Math.floor(Math.random() * 335);
+  const d = new Date(Date.now() + dias * 24 * 3600 * 1000);
+  bru.setVar("diaPrueba", d.toISOString().slice(0, 10));
+}
+
+script:post-response {
+  console.log("Día de prueba:", bru.getVar("diaPrueba"));
+}
+
+docs {
+  **Córrelo primero** (con sesión de recepción o admin). Guarda `{{diaPrueba}}` (AAAA-MM-DD) para el resto de la carpeta.
+  Las horas van con `-06:00` (Ciudad de México).
+}

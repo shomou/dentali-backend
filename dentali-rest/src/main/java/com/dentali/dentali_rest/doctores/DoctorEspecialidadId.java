@@ -1,5 +1,6 @@
 package com.dentali.dentali_rest.doctores;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 import jakarta.persistence.Column;
@@ -17,6 +18,9 @@ import lombok.Setter;
 @AllArgsConstructor
 @EqualsAndHashCode
 public class DoctorEspecialidadId implements Serializable{
+	
+	@Serial
+    private static final long serialVersionUID = 1L;
 
     @Column(name = "doctor_id")
     private Long doctorId;

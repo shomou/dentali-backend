@@ -1,0 +1,21 @@
+meta {
+  name: reagendar encima de otra (409)
+  type: http
+  seq: 13
+}
+
+put {
+  url: {{base}}/api/citas/{{citaId}}/horario
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "inicio": "{{diaPrueba}}T10:30:00-06:00"
+  }
+}
+
+docs {
+  409: a las 10:30 está la cita seguida del mismo doctor.
+}

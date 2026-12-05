@@ -7,20 +7,19 @@ import com.dentali.dentali_rest.historiaclinica.HistoriaClinica;
 import com.dentali.dentali_rest.historiaclinica.dto.AntecedentePersonalResponseDTO;
 import com.dentali.dentali_rest.historiaclinica.dto.HistoriaClinicaRequestDTO;
 import com.dentali.dentali_rest.historiaclinica.dto.HistoriaClinicaResponseDTO;
-import com.dentali.dentali_rest.pacientes.Paciente;
+import com.dentali.dentali_rest.pacientes.mapper.NombrePaciente;
+
 import org.mapstruct.*;
 
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Mapper (
     componentModel =  MappingConstants.ComponentModel.SPRING,
     unmappedTargetPolicy = ReportingPolicy.ERROR,
     imports = AlertasClinicas.class,
-    uses = NombreDoctor.class
+    uses = {NombreDoctor.class, NombrePaciente.class}
 )
 public interface HistoriaClinicaMapper {
 
@@ -52,11 +51,7 @@ public interface HistoriaClinicaMapper {
     default String formatearExpediente(Long id) {
         return id == null ? null : String.format("EXP-%06d", id);
     }
-
-    @Named("nombrePaciente")
-    default String nombrePaciente(Paciente p) {
-        return unirNombre(p.getNombre(), p.getPrimerApellido(), p.getSegundoApellido());
-    }
+    
 
     @Named("antecedentesPersonales")
     default List<AntecedentePersonalResponseDTO> antecedentesPersonales(Map<Enfermedad, Boolean> mapa) {
@@ -64,12 +59,6 @@ public interface HistoriaClinicaMapper {
                 .map(e -> new AntecedentePersonalResponseDTO(e.getKey().getId(), e.getKey().getNombre(), e.getValue()))
                 .sorted(Comparator.comparing(AntecedentePersonalResponseDTO::enfermedadId))
                 .toList();
-    }
-
-    private static String unirNombre(String... partes) {
-    return Stream.of(partes)
-            .filter(s -> s != null && !s.isBlank())
-            .collect(Collectors.joining(" "));
     }
 
 }

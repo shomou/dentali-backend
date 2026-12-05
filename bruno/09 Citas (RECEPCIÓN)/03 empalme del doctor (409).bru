@@ -1,0 +1,24 @@
+meta {
+  name: empalme del doctor (409)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base}}/api/citas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "pacienteId": 3,
+    "doctorId": 1,
+    "inicio": "{{diaPrueba}}T10:15:00-06:00",
+    "motivo": "Urgencia"
+  }
+}
+
+docs {
+  409: el doctor 1 ya tiene 10:00–10:30. El mensaje muestra la hora en la zona del consultorio.
+}

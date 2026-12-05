@@ -1,0 +1,32 @@
+meta {
+  name: agendar (fin automático)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base}}/api/citas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "pacienteId": 1,
+    "doctorId": 1,
+    "inicio": "{{diaPrueba}}T10:00:00-06:00",
+    "motivo": "Revisión",
+    "notas": "Llamar un día antes"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setVar("citaId", res.getBody().id);
+  }
+}
+
+docs {
+  201. Sin `fin`: se calcula con `dentali.agenda.duracion-minutos` (30) → termina 10:30.
+  `creadaPor` sale de la sesión; `estado` nace PROGRAMADA.
+}
