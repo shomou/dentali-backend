@@ -1,6 +1,7 @@
 package com.dentali.dentali_rest.citas;
 
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -52,4 +53,22 @@ public interface CitaRepository extends JpaRepository<Cita, Long>{
     		)
     Page<Cita> buscar(OffsetDateTime desde, OffsetDateTime hasta, Long doctorId, EstadoCita estado, Pageable pageable);
 
+
+    /** Agenda de UJn doctor en [desde, hasta), solo con los estados indicados. */
+    @EntityGraph (attributePaths ={"paciente", "doctor","creadaPor"})
+    @Query ("""
+            select c from Cita c
+            where c.doctor.id = :doctorId
+              and c.estado in :estados
+              and c.inicio < :hasta
+              and c.fin > :desde
+            order by c.inicio, c.id
+      """)
+    List<Cita> agendaDelDoctor(Long doctorId, OffsetDateTime desde, OffsetDateTime hasta,
+                            Collection<EstadoCita> estados);
+
 }
+
+
+
+
