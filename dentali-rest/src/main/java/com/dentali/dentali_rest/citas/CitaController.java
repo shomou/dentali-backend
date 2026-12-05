@@ -32,6 +32,7 @@ public class CitaController {
 	
 	private final CitaService citaService;
 	
+	@GetMapping 
 	public PaginaResponseDTO<CitaResponseDTO> buscar(
 		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime desde,
         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime hasta,
