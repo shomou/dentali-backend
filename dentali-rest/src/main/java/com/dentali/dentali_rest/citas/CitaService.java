@@ -1,8 +1,15 @@
 package com.dentali.dentali_rest.citas;
 
+import java.time.Duration;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.dentali.dentali_rest.citas.dto.CitaRequestDTO;
 import com.dentali.dentali_rest.citas.dto.CitaResponseDTO;
+import com.dentali.dentali_rest.citas.dto.ConteoDiaDTO;
 import com.dentali.dentali_rest.citas.dto.ReagendarCitaDTO;
 import com.dentali.dentali_rest.citas.mapper.CitaMapper;
 import com.dentali.dentali_rest.common.exception.RecursoNoEncontradoException;
@@ -35,6 +43,14 @@ import lombok.RequiredArgsConstructor;
 public class CitaService {
 
 	private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+	
+	/** Loque ve el doctor en su agenda: todo menos las anceladas */
+	private static final Set<EstadoCita> VISIBLES_PARA_DOCTOR = EnumSet.of(
+		EstadoCita.PROGRAMADA, EstadoCita.CONFIRMADA, EstadoCita.ATENDIDA, EstadoCita.NO_ASISTIO
+	);
+
+	/** Rango máximo que se puede pedir de una vez: unos dos meses */
+	private static final long MAX_DIAS_RANGO = 62;
 
 	private final CitaRepository citaRepository;
 	private final PacienteRepository pacienteRepository;
@@ -51,12 +67,33 @@ public class CitaService {
 
 	public Page<CitaResponseDTO> buscar(OffsetDateTime desde, OffsetDateTime hasta, Long doctorId, EstadoCita estado,
 			Pageable pageable) {
-		if (!hasta.isAfter(desde)) {
-			throw new ReglaNegocioException("La fecha 'hasta' debe ser posterior a 'desde'.");
-		}
+		validarRango(desde, hasta);		
 		return citaRepository.buscar(desde, hasta, doctorId, estado, pageable).map(citaMapper::toResponse);
 	}
 
+	/** Las citas del doctor que inicio sesión. Nunca recibe doctorId: sale de la sesión.  */
+	public List<CitaResponseDTO> miAgenda(OffsetDateTime desde, OffsetDateTime hasta){
+		return citasDelDoctorActual(desde, hasta).stream()
+				.map(citaMapper::toResponse)
+				.toList();
+	}
+
+	/** Cuantas citas tiene por día (fecha en la zona del consultorio), ordenado por fecha. */
+	public List<ConteoDiaDTO> miConteo(OffsetDateTime desde, OffsetDateTime hasta) {
+        Map<LocalDate, List<Cita>> porDia = citasDelDoctorActual(desde, hasta).stream()
+                .collect(Collectors.groupingBy(
+                        c -> c.getInicio().atZoneSameInstant(agenda.zonaHoraria()).toLocalDate(),
+                        TreeMap::new,
+                        Collectors.toList()));
+
+        return porDia.entrySet().stream()
+                .map(e -> new ConteoDiaDTO(
+                        e.getKey(),
+                        contar(e.getValue(), EstadoCita.PROGRAMADA, EstadoCita.CONFIRMADA),
+                        contar(e.getValue(), EstadoCita.ATENDIDA),
+                        contar(e.getValue(), EstadoCita.NO_ASISTIO)))
+                .toList();
+    }
 // ------------------ Escrituras ------------------
 
 	@Transactional
@@ -169,5 +206,26 @@ public class CitaService {
 	private String limpiar(String texto) {
 		return (texto == null || texto.isBlank()) ? null : texto.strip();
 	}
+
+	private List<Cita> citasDelDoctorActual(OffsetDateTime desde, OffsetDateTime hasta){		
+		validarRango(desde, hasta);
+		Doctor doctor = usuarioActual.doctorActivo();
+		return citaRepository.agendaDelDoctor(doctor.getId(), desde, hasta, VISIBLES_PARA_DOCTOR);
+	}
+
+	private void validarRango(OffsetDateTime desde, OffsetDateTime hasta) {
+		
+        if (!hasta.isAfter(desde)) {
+            throw new ReglaNegocioException("La fecha 'hasta' debe ser posterior a 'desde'.");
+        }
+        if (Duration.between(desde, hasta).toDays() > MAX_DIAS_RANGO) {
+            throw new ReglaNegocioException("El rango no puede ser mayor a " + MAX_DIAS_RANGO + " días.");
+        }
+    }
+
+    private static long contar(List<Cita> citas, EstadoCita... estados) {
+        Set<EstadoCita> buscados = Set.of(estados);
+        return citas.stream().filter(c -> buscados.contains(c.getEstado())).count();
+    }
 
 }

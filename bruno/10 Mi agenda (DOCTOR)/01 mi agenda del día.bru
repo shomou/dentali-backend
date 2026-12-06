@@ -1,0 +1,23 @@
+meta {
+  name: mi agenda del día
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base}}/api/mi-agenda
+  body: none
+  auth: none
+}
+
+params:query {
+  desde: {{diaPrueba}}T00:00:00-06:00
+  hasta: {{diaPrueba}}T23:59:00-06:00
+}
+
+docs {
+  Inicia sesión como **luis.martinez** (o ana.lopez). Usa el `{{diaPrueba}}` de `09 Citas / 00`.
+  Devuelve SOLO las citas del doctor de la sesión, sin las CANCELADAS, ordenadas por hora.
+  No recibe doctorId: el doctor sale de la sesión (Luis no puede ver la agenda de Ana).
+  Para ver algo, antes agenda como recepción una cita con `"doctorId": 2` (Luis) ese día.
+}

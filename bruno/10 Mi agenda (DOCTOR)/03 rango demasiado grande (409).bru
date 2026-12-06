@@ -1,0 +1,20 @@
+meta {
+  name: rango demasiado grande (409)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base}}/api/mi-agenda
+  body: none
+  auth: none
+}
+
+params:query {
+  desde: {{diaPrueba}}T00:00:00-06:00
+  hasta: 2099-01-01T00:00:00-06:00
+}
+
+docs {
+  409: máximo 62 días por consulta.
+}

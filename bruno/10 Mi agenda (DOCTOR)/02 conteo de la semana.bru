@@ -1,0 +1,28 @@
+meta {
+  name: conteo de la semana
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base}}/api/mi-agenda/conteo
+  body: none
+  auth: none
+}
+
+params:query {
+  desde: {{diaPrueba}}T00:00:00-06:00
+  hasta: {{finSemana}}T23:59:00-06:00
+}
+
+script:pre-request {
+  // finSemana = diaPrueba + 6 días
+  const d = new Date((bru.getVar("diaPrueba") || new Date().toISOString().slice(0, 10)) + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + 6);
+  bru.setVar("finSemana", d.toISOString().slice(0, 10));
+}
+
+docs {
+  Por día (fecha en la zona del consultorio): `pendientes` (PROGRAMADA+CONFIRMADA), `atendidas`, `noAsistio`.
+  Los días sin citas no aparecen. Una cita a las 19:30 de México cuenta en SU día, aunque en UTC ya sea el siguiente.
+}
