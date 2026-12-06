@@ -89,4 +89,10 @@ public class ConsultaController {
                 .body(consultaService.agregarNota(consultaId, dto));
     }
 
+    @PostMapping("citas/{citaId}/atender")
+    public ResponseEntity<ConsultaResponseDTO> atenderCita(@PathVariable Long citaId) {
+        ConsultaResponseDTO creada = consultaService.atenderCita(citaId);
+        return ResponseEntity.created(URI.create("/api/consultas/" + creada.id())).body(creada);
+    }
+
 }

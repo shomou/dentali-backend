@@ -75,6 +75,7 @@ public class SeguridadConfig {
 
 
                  // ---------- Administrativo: cualquier rol del personal ----------
+                .requestMatchers(HttpMethod.POST, "/api/citas/*/atender").hasRole("DOCTOR")
                 .requestMatchers("/api/citas/**").hasAnyRole("RECEPCION", "ADMIN")
                 .requestMatchers("/api/mi-agenda/**").hasRole("DOCTOR")
                 .requestMatchers("/api/pacientes/**").hasAnyRole("RECEPCION", "DOCTOR", "ADMIN")

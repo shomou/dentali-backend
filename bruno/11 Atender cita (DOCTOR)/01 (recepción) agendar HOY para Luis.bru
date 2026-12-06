@@ -1,0 +1,40 @@
+meta {
+  name: (recepción) agendar HOY para Luis
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base}}/api/citas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "pacienteId": 1,
+    "doctorId": 2,
+    "inicio": "{{hoyInicio}}",
+    "motivo": "Dolor en molar"
+  }
+}
+
+script:pre-request {
+  // Hora de la cita: AHORA + 2 minutos, en la hora de Ciudad de México.
+  const d = new Date(Date.now() + 2 * 60 * 1000);
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  }).formatToParts(d);
+  const p = Object.fromEntries(partes.map(x => [x.type, x.value]));
+  bru.setVar("hoyInicio", `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:00-06:00`);
+}
+
+script:post-response {
+  if (res.getStatus() === 201) { bru.setVar("citaHoyId", res.getBody().id); }
+}
+
+docs {
+  Inicia sesión como **recepcion**. Agenda una cita para hoy dentro de 2 minutos con Luis (doctor 2).
+  Guarda su id en `{{citaHoyId}}`.
+}

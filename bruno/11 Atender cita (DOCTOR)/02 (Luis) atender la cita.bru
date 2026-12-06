@@ -1,0 +1,22 @@
+meta {
+  name: (Luis) atender la cita
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base}}/api/citas/{{citaHoyId}}/atender
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.getStatus() === 201) { bru.setVar("nuevaConsultaId", res.getBody().id); }
+}
+
+docs {
+  Inicia sesión como **luis.martinez** (y corre `00 Autenticación / 01 csrf` si da 403).
+  201: crea la consulta EN BORRADOR, enlazada (`citaId`), con el motivo de la cita; la cita pasa a ATENDIDA.
+  Luego puedes completarla con `06 Consultas / 04 actualizar` (usa `{{nuevaConsultaId}}`) y firmarla.
+  403 si quien atiende no es el doctor de la cita; 409 si no es el día de la cita o ya fue atendida.
+}

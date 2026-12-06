@@ -1,0 +1,15 @@
+meta {
+  name: (Luis) atender otra vez (409)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base}}/api/citas/{{citaHoyId}}/atender
+  body: none
+  auth: none
+}
+
+docs {
+  409: la cita ya está ATENDIDA (estado final).
+}
