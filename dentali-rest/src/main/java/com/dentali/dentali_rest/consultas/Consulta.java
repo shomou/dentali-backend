@@ -4,6 +4,7 @@ import java.time.OffsetDateTime;
 
 import org.hibernate.annotations.CreationTimestamp;
 
+import com.dentali.dentali_rest.citas.Cita;
 import com.dentali.dentali_rest.common.exception.ReglaNegocioException;
 import com.dentali.dentali_rest.doctores.Doctor;
 import com.dentali.dentali_rest.historiaclinica.HistoriaClinica;
@@ -17,6 +18,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -41,6 +43,12 @@ public class Consulta {
     @ManyToOne (fetch = FetchType.LAZY, optional = false)
     @JoinColumn (name = "doctor_id", nullable = false)
     private Doctor doctor;
+
+    /** Cita de la que salió esta consulta (null = sin cita: urgencia o paciente sin agendar). */
+    @OneToOne (fetch = FetchType.LAZY)
+    @JoinColumn (name = "cita_id", unique = true, updatable = false)
+    @Setter (AccessLevel.NONE)
+    private Cita cita;
 
     @Column (name = "fecha_atencion", nullable = false)
     private OffsetDateTime fechaAtencion;
@@ -85,5 +93,14 @@ public class Consulta {
             signosVitales = new SignosVitales();
         }
         return signosVitales;
+    }
+
+    /** Se llama una sola vez, al crear la consulta desde una cita. */
+    public void enlazarCita(Cita cita){
+        if(this.cita != null){
+            throw new ReglaNegocioException("La consulta ya está enlazada a una cuota");
+        }
+
+        this.cita = cita;
     }
 }

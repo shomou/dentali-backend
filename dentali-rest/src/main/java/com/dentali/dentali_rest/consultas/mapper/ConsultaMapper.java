@@ -38,6 +38,7 @@ public interface ConsultaMapper {
     @Mapping (target = "doctorNombre", source = "doctor", qualifiedByName = "nombreCompleto")
     @Mapping (target = "imc", source = "signosVitales", qualifiedByName = "calcularImc")
     @Mapping (target = "firmada", expression = "java(consulta.estaFirmada())")
+    @Mapping (target = "citaId", source = "cita.id")
     ConsultaResponseDTO toResponse(Consulta consulta);
 
     @Mapping (target = "consultaId", source = "consulta.id")

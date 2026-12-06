@@ -8,6 +8,7 @@ public record ConsultaResponseDTO(
     Long historiaClinicaId,
     Long doctorId,
     String doctorNombre,
+    Long citaId,
     OffsetDateTime fechaAtencion,
     String motivoConsulta,
     String exploracion,
