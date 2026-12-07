@@ -1,5 +1,7 @@
 package com.dentali.dentali_rest.pacientes;
 
+import java.time.OffsetDateTime;
+
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,6 +13,8 @@ import com.dentali.dentali_rest.catalogos.EntidadFederativa;
 import com.dentali.dentali_rest.catalogos.EntidadFederativaRepository;
 import com.dentali.dentali_rest.catalogos.EstadoCivil;
 import com.dentali.dentali_rest.catalogos.EstadoCivilRepository;
+import com.dentali.dentali_rest.citas.CitaRepository;
+import com.dentali.dentali_rest.citas.EstadoCita;
 import com.dentali.dentali_rest.common.exception.RecursoNoEncontradoException;
 import com.dentali.dentali_rest.common.exception.ReglaNegocioException;
 import com.dentali.dentali_rest.common.storage.FileStorageService;
@@ -34,6 +38,7 @@ public class PacienteService {
     private final PacienteMapper pacienteMapper;
     private final FileStorageService fileStorageService;
     private final UsuarioActual usuarioActual;
+    private final CitaRepository citaRepository;
 
     // ------------------ Consultas ---------------------
     public Page<PacienteResumenDTO> buscar(String texto, Pageable pageable) {
@@ -89,7 +94,16 @@ public class PacienteService {
 
     @Transactional
     public void desactivar(Long id) {
-        buscarPaciente(id).setEstado(EstadoPaciente.DESACTIVADO);
+
+        Paciente paciente = buscarPaciente(id);
+        long pendientes = citaRepository.countByPacienteIdAndEstadoInAndFinAfter(
+            id, EstadoCita.PENDIENTES, OffsetDateTime.now());
+        if(pendientes > 0){
+            throw new ReglaNegocioException("El paciente con id " + id + " tiene " + pendientes
+                + " cita(s) pendiente(s); reagéndalas o cancélalas antes de desactivarlo");
+        }
+
+        paciente.setEstado(EstadoPaciente.DESACTIVADO);
     }
 
     @Transactional

@@ -1,5 +1,6 @@
 package com.dentali.dentali_rest.doctores;
 
+import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -9,7 +10,8 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-
+import com.dentali.dentali_rest.citas.CitaRepository;
+import com.dentali.dentali_rest.citas.EstadoCita;
 import com.dentali.dentali_rest.common.exception.RecursoNoEncontradoException;
 import com.dentali.dentali_rest.common.exception.ReglaNegocioException;
 import com.dentali.dentali_rest.doctores.dto.DoctorRequestDTO;
@@ -36,6 +38,7 @@ public class DoctorService {
     private final EspecialidadRepository especialidadRepository;
     private final DoctorMapper doctorMapper;
     private final FileStorageService fileStorageService;
+    private final CitaRepository citaRepository;
 
     //----------------- Consultas -----------------//
     public List<DoctorResponseDTO> listarActivos(){
@@ -76,7 +79,14 @@ public class DoctorService {
 
     @Transactional
     public void desactivar(Long id){
-        buscarDoctor(id).setEstado(EstadoDoctor.DESACTIVADO);
+        Doctor doctor = buscarDoctor(id);
+        long pendientes = citaRepository.countByDoctorIdAndEstadoInAndFinAfter(id, EstadoCita.PENDIENTES, OffsetDateTime.now());
+        
+        if(pendientes > 0){
+            throw new ReglaNegocioException("El doctor con id " + id + " tiene " + pendientes
+                    + " cita(s) pendiente(s); reagendalas o cancelalas antes de desactivarlo");
+        }
+        doctor.setEstado(EstadoDoctor.DESACTIVADO);
     }
 
     @Transactional
@@ -84,7 +94,7 @@ public class DoctorService {
         Doctor doctor = buscarDoctor(id);
         
         if(doctor.getEstado() == EstadoDoctor.ACTIVO){
-            throw new ReglaNegocioException("El doctor con id " + id + "ya está activado");
+            throw new ReglaNegocioException("El doctor con id " + id + " ya está activado");
         }
         
         doctor.setEstado(EstadoDoctor.ACTIVO);

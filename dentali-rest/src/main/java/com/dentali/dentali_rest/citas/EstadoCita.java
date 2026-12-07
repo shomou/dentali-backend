@@ -16,6 +16,9 @@ public enum EstadoCita {
         NO_ASISTIO, EnumSet.noneOf(EstadoCita.class)
     );
 
+    /** Citas  que aun pueden ocurrir las que no son finales */
+    public static final Set<EstadoCita> PENDIENTES = EnumSet.of(PROGRAMADA, CONFIRMADA);
+
     public boolean puedePasarA(EstadoCita destino){
         return SIGUIENTES.get(this).contains(destino);
     }
@@ -23,4 +26,5 @@ public enum EstadoCita {
     public boolean esFinal() {
         return SIGUIENTES.get(this).isEmpty();
     }
+
 }

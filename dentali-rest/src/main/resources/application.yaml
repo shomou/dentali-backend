@@ -35,6 +35,9 @@ dentali:
  agenda:
   duracion-minutos: 30
   zona-horaria: America/Mexico_City
+  apertura: "09:00"
+  cierre: "20:00"
+  dias-laborales: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY]
  storage:
   ruta-base: ${user.home}/dentali-uploads
 

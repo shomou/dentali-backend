@@ -3,6 +3,9 @@ package citas;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.OffsetDateTime;
+import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +17,7 @@ public class CitaTest {
 
     private static final OffsetDateTime DIEZ = OffsetDateTime.parse("2026-12-10T10:00:00-06:00");
 
+    
     private Cita nueva() {
         // paciente, doctor y usuario no importan para las reglas de estado
         return new Cita(null, null, DIEZ, DIEZ.plusMinutes(30), "revisión", null);
@@ -51,6 +55,15 @@ public class CitaTest {
     void finAntesDelInicioSeRechaza() {
         assertThrows(ReglaNegocioException.class,
                 () -> new Cita(null, null, DIEZ, DIEZ.minusMinutes(5), "revisión", null));
+    }
+
+    @Test
+    void pendientesSonExactamenteLosEstadosNoFinales(){
+         Set<EstadoCita> noFinales = Arrays.stream(EstadoCita.values())
+            .filter(estado -> !estado.esFinal())
+            .collect(Collectors.toSet());
+
+        assertEquals(noFinales, EstadoCita.PENDIENTES);
     }
 
 }

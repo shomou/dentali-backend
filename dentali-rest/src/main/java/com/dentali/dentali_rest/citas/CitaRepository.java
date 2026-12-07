@@ -67,6 +67,10 @@ public interface CitaRepository extends JpaRepository<Cita, Long>{
     List<Cita> agendaDelDoctor(Long doctorId, OffsetDateTime desde, OffsetDateTime hasta,
                             Collection<EstadoCita> estados);
 
+    /** Consultas derivadas */
+    long countByDoctorIdAndEstadoInAndFinAfter(Long doctorId, Collection<EstadoCita> estadoIn, OffsetDateTime ahora);
+
+    long countByPacienteIdAndEstadoInAndFinAfter(Long pacienteId, Collection<EstadoCita> estadoIn, OffsetDateTime ahora);
 }
 
 
