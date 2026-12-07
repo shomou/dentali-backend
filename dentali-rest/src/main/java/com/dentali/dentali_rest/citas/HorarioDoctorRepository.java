@@ -19,4 +19,6 @@ public interface HorarioDoctorRepository extends JpaRepository<HorarioDoctor, Lo
     @Query("delete from HorarioDoctor h where h.doctor.id = :doctorId")
     int borrarDelDoctor(Long doctorId);
 
+    boolean existsByDoctorId(Long doctorId);
+
 }

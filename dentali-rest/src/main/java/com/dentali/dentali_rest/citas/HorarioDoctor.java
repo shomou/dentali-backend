@@ -55,6 +55,10 @@ public class HorarioDoctor {
         this.cierre = cierre;
     }
 
+    public boolean cubre (LocalTime inicio, LocalTime fin){
+        return !inicio.isBefore(apertura) && !fin.isAfter(cierre);
+    }
+
 
 
 }
