@@ -1,0 +1,36 @@
+meta {
+  name: capturar semana
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{base}}/api/doctores/{{doctorId}}/horario
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "turnos": [
+      { "dia": "MONDAY",    "apertura": "09:00", "cierre": "14:00" },
+      { "dia": "MONDAY",    "apertura": "16:00", "cierre": "20:00" },
+      { "dia": "TUESDAY",   "apertura": "09:00", "cierre": "14:00" },
+      { "dia": "TUESDAY",   "apertura": "16:00", "cierre": "20:00" },
+      { "dia": "WEDNESDAY", "apertura": "09:00", "cierre": "14:00" },
+      { "dia": "WEDNESDAY", "apertura": "16:00", "cierre": "20:00" },
+      { "dia": "THURSDAY",  "apertura": "09:00", "cierre": "14:00" },
+      { "dia": "THURSDAY",  "apertura": "16:00", "cierre": "20:00" },
+      { "dia": "FRIDAY",    "apertura": "09:00", "cierre": "14:00" },
+      { "dia": "FRIDAY",    "apertura": "16:00", "cierre": "20:00" },
+      { "dia": "SATURDAY",  "apertura": "09:00", "cierre": "14:00" }
+    ]
+  }
+}
+
+docs {
+  Solo ADMIN (inicia sesión como **ana.lopez**). REEMPLAZA la semana completa: los días que no mandes quedan cerrados.
+  Ejemplo: lunes a viernes 09–14 y 16–20 (comida de 14 a 16), sábado 09–14, domingo cerrado.
+  `{"turnos": []}` deja al doctor sin horario.
+  ⚠️ Cambia el horario REAL de `{{doctorId}}` en tu BD de desarrollo.
+}

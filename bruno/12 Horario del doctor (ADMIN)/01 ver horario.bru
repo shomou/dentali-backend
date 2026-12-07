@@ -1,0 +1,17 @@
+meta {
+  name: ver horario
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base}}/api/doctores/{{doctorId}}/horario
+  body: none
+  auth: none
+}
+
+docs {
+  Lo pueden leer recepción, doctores y ADMIN.
+  Devuelve los turnos ordenados de lunes a domingo y por hora. El hueco entre dos turnos del mismo día es la comida.
+  404 si el doctor no existe.
+}

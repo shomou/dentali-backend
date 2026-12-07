@@ -1,0 +1,23 @@
+meta {
+  name: cierre antes que apertura (400)
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{base}}/api/doctores/{{doctorId}}/horario
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "turnos": [
+      { "dia": "MONDAY", "apertura": "14:00", "cierre": "09:00" }
+    ]
+  }
+}
+
+docs {
+  400 por el `@AssertTrue` de `TurnoDTO` ("El cierre debe ser posterior a la apertura").
+}
